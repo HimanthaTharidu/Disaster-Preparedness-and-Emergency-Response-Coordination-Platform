@@ -13,7 +13,8 @@ tags:
   - name: Health
   - name: Authentication
   - name: Incidents
-  - name: Shelters
+  - name: SheltersPS C:\Users\ASUS\Desktop\software Project2> git status --short
+
 
 components:
   securitySchemes:
@@ -32,7 +33,8 @@ components:
       properties:
         error:
           type: string
-      required: [error]
+      required:
+        - error
 
     ValidationErrorResponse:
       type: object
@@ -45,7 +47,9 @@ components:
           items:
             type: object
             additionalProperties: true
-      required: [error, issues]
+      required:
+        - error
+        - issues
 
     User:
       type: object
@@ -59,11 +63,20 @@ components:
           type: string
           format: email
         phoneNumber:
-          type: [string, "null"]
+          type:
+            - string
+            - "null"
         role:
           type: string
-          enum: [operator, admin, field]
-      required: [id, name, email, role]
+          enum:
+            - operator
+            - admin
+            - field
+      required:
+        - id
+        - name
+        - email
+        - role
 
     LoginRequest:
       type: object
@@ -74,7 +87,9 @@ components:
         password:
           type: string
           minLength: 1
-      required: [email, password]
+      required:
+        - email
+        - password
 
     RegisterRequest:
       type: object
@@ -94,14 +109,32 @@ components:
         password:
           type: string
           minLength: 8
-      required: [name, email, password]
+      required:
+        - name
+        - email
+        - password
 
     AuthResponse:
       type: object
       properties:
+        refreshToken:
+          type: string
+      required:
+        - refreshToken
+
+    TokenResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
         user:
           $ref: '#/components/schemas/User'
-      required: [user]
+      required:
+        - accessToken
+        - refreshToken
+        - user
 
     Incident:
       type: object
@@ -115,16 +148,29 @@ components:
           type: string
         priority:
           type: string
-          enum: [critical, high, medium, low]
+          enum:
+            - critical
+            - high
+            - medium
+            - low
         status:
           type: string
-          enum: [new, verified, assigned, resolved]
+          enum:
+            - reported
+            - new
+            - verified
+            - assigned
+            - resolved
         place:
           type: string
         lat:
           type: number
+          minimum: -90
+          maximum: 90
         lng:
           type: number
+          minimum: -180
+          maximum: 180
         reportedAt:
           type: string
           format: date-time
@@ -146,6 +192,111 @@ components:
         - description
         - peopleAtRisk
 
+    CreateIncidentRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: Flood near Matara
+        hazard:
+          type: string
+          minLength: 1
+          example: Flood
+        priority:
+          type: string
+          enum:
+            - critical
+            - high
+            - medium
+            - low
+          example: high
+        status:
+          type: string
+          enum:
+            - reported
+            - new
+            - verified
+            - assigned
+            - resolved
+          default: reported
+        place:
+          type: string
+          minLength: 1
+          example: Matara
+        lat:
+          type: number
+          minimum: -90
+          maximum: 90
+          example: 5.9485
+        lng:
+          type: number
+          minimum: -180
+          maximum: 180
+          example: 80.5353
+        description:
+          type: string
+          minLength: 1
+          example: Heavy rainfall causing flooding.
+        peopleAtRisk:
+          type: integer
+          minimum: 0
+          example: 25
+      required:
+        - title
+        - hazard
+        - priority
+        - place
+        - lat
+        - lng
+        - description
+        - peopleAtRisk
+
+    UpdateIncidentRequest:
+      type: object
+      minProperties: 1
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        hazard:
+          type: string
+          minLength: 1
+        priority:
+          type: string
+          enum:
+            - critical
+            - high
+            - medium
+            - low
+        status:
+          type: string
+          enum:
+            - reported
+            - new
+            - verified
+            - assigned
+            - resolved
+        place:
+          type: string
+          minLength: 1
+        lat:
+          type: number
+          minimum: -90
+          maximum: 90
+        lng:
+          type: number
+          minimum: -180
+          maximum: 180
+        description:
+          type: string
+          minLength: 1
+        peopleAtRisk:
+          type: integer
+          minimum: 0
+
     Shelter:
       type: object
       properties:
@@ -166,6 +317,11 @@ components:
           type: integer
         status:
           type: string
+          enum:
+            - open
+            - almost full
+            - full
+            - closed
       required:
         - id
         - name
@@ -176,10 +332,84 @@ components:
         - occupancy
         - status
 
+    CreateShelterRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        place:
+          type: string
+          minLength: 1
+        lat:
+          type: number
+          minimum: -90
+          maximum: 90
+        lng:
+          type: number
+          minimum: -180
+          maximum: 180
+        capacity:
+          type: integer
+          minimum: 1
+        occupancy:
+          type: integer
+          minimum: 0
+          default: 0
+        status:
+          type: string
+          enum:
+            - open
+            - almost full
+            - full
+            - closed
+          default: open
+      required:
+        - name
+        - place
+        - lat
+        - lng
+        - capacity
+
+    UpdateShelterRequest:
+      type: object
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        place:
+          type: string
+          minLength: 1
+        lat:
+          type: number
+          minimum: -90
+          maximum: 90
+        lng:
+          type: number
+          minimum: -180
+          maximum: 180
+        capacity:
+          type: integer
+          minimum: 1
+        occupancy:
+          type: integer
+          minimum: 0
+        status:
+          type: string
+          enum:
+            - open
+            - almost full
+            - full
+            - closed
+
 paths:
   /health:
     get:
-      tags: [Health]
+      tags:
+        - Health
       summary: Check whether the API is running
       responses:
         '200':
@@ -197,7 +427,8 @@ paths:
 
   /auth/register:
     post:
-      tags: [Authentication]
+      tags:
+        - Authentication
       summary: Register a field user
       description: New registrations receive the field role.
       requestBody:
@@ -228,7 +459,8 @@ paths:
 
   /auth/login:
     post:
-      tags: [Authentication]
+      tags:
+        - Authentication
       summary: Log in
       requestBody:
         required: true
@@ -258,11 +490,16 @@ paths:
 
   /auth/refresh:
     post:
-      tags: [Authentication]
-      summary: Refresh the signed-in session
-      description: Uses the HttpOnly refresh cookie. Refresh tokens are single-use; success rotates both session cookies.
-      security:
-        - refreshCookieAuth: []
+      tags:
+        - Authentication
+      summary: Exchange a refresh token for a new token pair
+      description: Refresh tokens are single-use; a successful request invalidates the submitted token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
       responses:
         '200':
           description: Session cookies rotated
@@ -279,18 +516,23 @@ paths:
 
   /auth/logout:
     post:
-      tags: [Authentication]
-      summary: Revoke the signed-in session
-      description: Revokes the refresh cookie and clears both session cookies.
-      security:
-        - refreshCookieAuth: []
+      tags:
+        - Authentication
+      summary: Revoke a refresh token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
       responses:
         '204':
           description: Session ended
 
   /auth/me:
     get:
-      tags: [Authentication]
+      tags:
+        - Authentication
       summary: Get the signed-in user
       security:
         - accessCookieAuth: []
@@ -304,7 +546,8 @@ paths:
                 properties:
                   user:
                     $ref: '#/components/schemas/User'
-                required: [user]
+                required:
+                  - user
         '401':
           description: Missing or invalid access token
           content:
@@ -314,9 +557,10 @@ paths:
 
   /incidents:
     get:
-      tags: [Incidents]
+      tags:
+        - Incidents
       summary: List incidents
-      description: Available to operator and admin users.
+      description: Available to all authenticated users (Admin, Operator, and Field).
       security:
         - accessCookieAuth: []
       parameters:
@@ -324,12 +568,21 @@ paths:
           in: query
           schema:
             type: string
-            enum: [new, verified, assigned, resolved]
+            enum:
+              - reported
+              - new
+              - verified
+              - assigned
+              - resolved
         - name: priority
           in: query
           schema:
             type: string
-            enum: [critical, high, medium, low]
+            enum:
+              - critical
+              - high
+              - medium
+              - low
       responses:
         '200':
           description: Incident list
@@ -342,7 +595,8 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/Incident'
-                required: [incidents]
+                required:
+                  - incidents
         '400':
           description: Invalid filter
           content:
@@ -355,8 +609,46 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      tags:
+        - Incidents
+      summary: Create a new incident
+      description: Only Admin and Operator users can create incidents.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateIncidentRequest'
+      responses:
+        '201':
+          description: Incident created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  incident:
+                    $ref: '#/components/schemas/Incident'
+                required:
+                  - incident
+        '400':
+          description: Invalid incident details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '401':
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: User role does not have access
+          description: Only Admin and Operator users can create incidents
           content:
             application/json:
               schema:
@@ -364,8 +656,10 @@ paths:
 
   /incidents/{id}:
     get:
-      tags: [Incidents]
+      tags:
+        - Incidents
       summary: Get an incident by ID
+      description: Available to all authenticated users (Admin, Operator, and Field).
       security:
         - accessCookieAuth: []
       parameters:
@@ -385,7 +679,59 @@ paths:
                 properties:
                   incident:
                     $ref: '#/components/schemas/Incident'
-                required: [incident]
+                required:
+                  - incident
+        '401':
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Incident not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    patch:
+      tags:
+        - Incidents
+      summary: Update an existing incident
+      description: Only Admin and Operator users can update incidents. At least one field must be provided.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateIncidentRequest'
+      responses:
+        '200':
+          description: Incident updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  incident:
+                    $ref: '#/components/schemas/Incident'
+                required:
+                  - incident
+        '400':
+          description: Invalid update details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
         '401':
           description: Missing or invalid access token
           content:
@@ -393,7 +739,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: User role does not have access
+          description: Only Admin and Operator users can update incidents
           content:
             application/json:
               schema:
@@ -407,10 +753,22 @@ paths:
 
   /shelters:
     get:
-      tags: [Shelters]
+      tags:
+        - Shelters
       summary: List shelters
+      description: Available to all authenticated users. Supports optional status filtering.
       security:
-        - accessCookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - open
+              - almost full
+              - full
+              - closed
       responses:
         '200':
           description: Shelter list
@@ -423,9 +781,157 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/Shelter'
-                required: [shelters]
+                required:
+                  - shelters
+        '400':
+          description: Invalid status filter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
         '401':
           description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      tags:
+        - Shelters
+      summary: Create a shelter
+      description: Only Admin and Operator users can create shelters.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateShelterRequest'
+      responses:
+        '201':
+          description: Shelter created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  shelter:
+                    $ref: '#/components/schemas/Shelter'
+                required:
+                  - shelter
+        '400':
+          description: Invalid shelter details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '401':
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Only Admin and Operator users can create shelters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /shelters/{id}:
+    get:
+      tags:
+        - Shelters
+      summary: Get a shelter by ID
+      description: Available to all authenticated users.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Shelter details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  shelter:
+                    $ref: '#/components/schemas/Shelter'
+                required:
+                  - shelter
+        '401':
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Shelter not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    patch:
+      tags:
+        - Shelters
+      summary: Update a shelter
+      description: Only Admin and Operator users can update shelters.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateShelterRequest'
+      responses:
+        '200':
+          description: Shelter updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  shelter:
+                    $ref: '#/components/schemas/Shelter'
+                required:
+                  - shelter
+        '400':
+          description: Invalid update details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '401':
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Only Admin and Operator users can update shelters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Shelter not found
           content:
             application/json:
               schema:

@@ -13,3 +13,17 @@ export const findById = (id) =>
   prisma.incident.findUnique({
     where: { id },
   });
+
+export const create = (data) =>
+  prisma.incident.create({
+    data: {
+      ...data,
+      reportedAt: new Date(),
+    },
+  });
+
+export const update = (id, data) =>
+  prisma.incident.update({
+    where: { id },
+    data,
+  });
