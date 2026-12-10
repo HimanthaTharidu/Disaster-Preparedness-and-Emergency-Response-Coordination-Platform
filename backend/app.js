@@ -9,7 +9,11 @@ import { notFound, errorHandler } from './middleware/errorHandler.js';
 import swaggerUi from 'swagger-ui-express';
 import { parse } from 'yaml';
 import { readFileSync } from 'node:fs';
-
+import resourcesRoute from './routes/resources.route.js';
+import depotsRoute from './routes/depots.route.js';
+import inventoryRoute from './routes/inventory.route.js';
+import resourceRequestsRoute from './routes/resource-requests.route.js';
+import stockMovementsRoute from './routes/stock-movements.route.js';
 const app = express();
 
 app.use(cors({ origin: process.env.CORS_ORIGIN, credentials: true }));
@@ -26,8 +30,15 @@ app.use('/health', healthRoute);
 app.use('/auth', authRoute);
 app.use('/incidents', incidentsRoute);
 app.use('/shelters', sheltersRoute);
+app.use('/resources', resourcesRoute);
+app.use('/depots', depotsRoute);
+app.use('/inventory', inventoryRoute);
+app.use('/resource-requests', resourceRequestsRoute);
+app.use('/stock-movements', stockMovementsRoute);
 
 app.use(notFound);
 app.use(errorHandler);
+
+
 
 export default app;
