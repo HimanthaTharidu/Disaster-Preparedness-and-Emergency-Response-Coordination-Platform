@@ -1,7 +1,8 @@
 import { prisma } from '../db/prisma.js';
 
-export const list = () =>
+export const list = (requestedById) =>
   prisma.resourceRequest.findMany({
+    where: requestedById ? { requestedById } : {},
     include: {
       requestedBy: {
         select: {
