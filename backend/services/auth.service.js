@@ -56,6 +56,10 @@ export async function register({ name, email, phoneNumber, password }) {
 }
 
 export async function refresh(refreshToken) {
+  if (typeof refreshToken !== 'string' || !refreshToken) {
+    throw new HttpError(401, 'Your session has expired. Sign in again');
+  }
+
   const userId = await refreshTokens.consume(refreshToken);
   const user = userId ? await findById(userId) : undefined;
   if (!user) throw new HttpError(401, 'Your session has expired. Sign in again');
@@ -63,5 +67,6 @@ export async function refresh(refreshToken) {
 }
 
 export async function logout(refreshToken) {
+  if (typeof refreshToken !== 'string' || !refreshToken) return false;
   return refreshTokens.revoke(refreshToken);
 }

@@ -17,10 +17,14 @@ tags:
 
 components:
   securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
+    accessCookieAuth:
+      type: apiKey
+      in: cookie
+      name: dpercp_access
+    refreshCookieAuth:
+      type: apiKey
+      in: cookie
+      name: dpercp_refresh
 
   schemas:
     ErrorResponse:
@@ -92,23 +96,12 @@ components:
           minLength: 8
       required: [name, email, password]
 
-    RefreshRequest:
+    AuthResponse:
       type: object
       properties:
-        refreshToken:
-          type: string
-      required: [refreshToken]
-
-    TokenResponse:
-      type: object
-      properties:
-        accessToken:
-          type: string
-        refreshToken:
-          type: string
         user:
           $ref: '#/components/schemas/User'
-      required: [accessToken, refreshToken, user]
+      required: [user]
 
     Incident:
       type: object
@@ -215,11 +208,11 @@ paths:
               $ref: '#/components/schemas/RegisterRequest'
       responses:
         '201':
-          description: Account created and tokens issued
+          description: Account created and session cookies set
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TokenResponse'
+                $ref: '#/components/schemas/AuthResponse'
         '400':
           description: Invalid registration details
           content:
@@ -245,11 +238,11 @@ paths:
               $ref: '#/components/schemas/LoginRequest'
       responses:
         '200':
-          description: Login successful
+          description: Login successful; session cookies set
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TokenResponse'
+                $ref: '#/components/schemas/AuthResponse'
         '400':
           description: Invalid request
           content:
@@ -266,27 +259,17 @@ paths:
   /auth/refresh:
     post:
       tags: [Authentication]
-      summary: Exchange a refresh token for a new token pair
-      description: Refresh tokens are single-use; a successful request invalidates the submitted token.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RefreshRequest'
+      summary: Refresh the signed-in session
+      description: Uses the HttpOnly refresh cookie. Refresh tokens are single-use; success rotates both session cookies.
+      security:
+        - refreshCookieAuth: []
       responses:
         '200':
-          description: New access and refresh tokens issued
+          description: Session cookies rotated
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TokenResponse'
-        '400':
-          description: Invalid request
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
+                $ref: '#/components/schemas/AuthResponse'
         '401':
           description: Refresh token is invalid, expired, or already used
           content:
@@ -297,29 +280,20 @@ paths:
   /auth/logout:
     post:
       tags: [Authentication]
-      summary: Revoke a refresh token
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RefreshRequest'
+      summary: Revoke the signed-in session
+      description: Revokes the refresh cookie and clears both session cookies.
+      security:
+        - refreshCookieAuth: []
       responses:
         '204':
-          description: Token revoked
-        '400':
-          description: Invalid request
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
+          description: Session ended
 
   /auth/me:
     get:
       tags: [Authentication]
       summary: Get the signed-in user
       security:
-        - bearerAuth: []
+        - accessCookieAuth: []
       responses:
         '200':
           description: Current user
@@ -344,7 +318,7 @@ paths:
       summary: List incidents
       description: Available to operator and admin users.
       security:
-        - bearerAuth: []
+        - accessCookieAuth: []
       parameters:
         - name: status
           in: query
@@ -393,7 +367,7 @@ paths:
       tags: [Incidents]
       summary: Get an incident by ID
       security:
-        - bearerAuth: []
+        - accessCookieAuth: []
       parameters:
         - name: id
           in: path
@@ -436,7 +410,7 @@ paths:
       tags: [Shelters]
       summary: List shelters
       security:
-        - bearerAuth: []
+        - accessCookieAuth: []
       responses:
         '200':
           description: Shelter list
