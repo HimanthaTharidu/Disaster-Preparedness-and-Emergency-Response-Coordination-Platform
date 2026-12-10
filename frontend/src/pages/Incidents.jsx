@@ -18,7 +18,6 @@ const priorityStyles = {
 };
 
 const statusStyles = {
-  new: "border-slate-400 text-slate-600",
   reported: "border-slate-400 text-slate-600",
   verified: "border-blue-400 text-blue-700",
   assigned: "border-amber-400 text-amber-700",
@@ -27,10 +26,6 @@ const statusStyles = {
 
 function displayStatus(status) {
   const value = String(status || "").toLowerCase();
-
-  if (value === "new" || value === "reported") {
-    return "Reported";
-  }
 
   return value
     ? value.charAt(0).toUpperCase() + value.slice(1)
@@ -202,7 +197,7 @@ export default function Incidents() {
             onChange={setStatus}
             options={[
               { value: "", label: "All" },
-              { value: "new", label: "Reported" },
+              { value: "reported", label: "Reported" },
               { value: "verified", label: "Verified" },
               { value: "assigned", label: "Assigned" },
               { value: "resolved", label: "Resolved" },

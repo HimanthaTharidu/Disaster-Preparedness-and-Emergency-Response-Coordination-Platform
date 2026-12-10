@@ -15,7 +15,6 @@ const incidentFields = {
 
   status: z.enum([
     'reported',
-    'new',
     'verified',
     'assigned',
     'resolved',
