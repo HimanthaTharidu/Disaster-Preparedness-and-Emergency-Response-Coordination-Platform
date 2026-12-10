@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Download,
   Plus,
@@ -119,10 +119,7 @@ function exportCSV(incidents) {
 export default function Incidents() {
   const navigate = useNavigate();
 
-  const currentUser = getCurrentUser();
-
-  console.log("Logged-in user:", currentUser);
-  console.log("User role:", currentUser?.role);
+  const canCreate = ["operator", "admin"].includes(getCurrentUser()?.role);
 
   const [incidents, setIncidents] = useState([]);
   const [status, setStatus] = useState("");
@@ -255,14 +252,15 @@ export default function Incidents() {
             Export list
           </button>
 
-          <button
-  type="button"
-  disabled
-  className="inline-flex h-[52px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#293d64] px-5 text-sm font-medium text-white transition hover:bg-[#203252] disabled:cursor-not-allowed"
->
-  <Plus size={18} />
-  <span>New incident</span>
-</button>
+          {canCreate && (
+            <Link
+              to="/incidents/new"
+              className="inline-flex h-[52px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#293d64] px-5 text-sm font-medium text-white transition hover:bg-[#203252] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#293d64]"
+            >
+              <Plus size={18} />
+              New incident
+            </Link>
+          )}
         </div>
       </div>
 
