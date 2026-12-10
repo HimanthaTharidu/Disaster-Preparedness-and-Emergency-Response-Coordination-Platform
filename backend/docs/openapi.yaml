@@ -13,7 +13,8 @@ tags:
   - name: Health
   - name: Authentication
   - name: Incidents
-  - name: Shelters
+  - name: SheltersPS C:\Users\ASUS\Desktop\software Project2> git status --short
+
 
 components:
   securitySchemes:
@@ -312,6 +313,11 @@ components:
           type: integer
         status:
           type: string
+          enum:
+            - open
+            - almost full
+            - full
+            - closed
       required:
         - id
         - name
@@ -321,6 +327,79 @@ components:
         - capacity
         - occupancy
         - status
+
+    CreateShelterRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        place:
+          type: string
+          minLength: 1
+        lat:
+          type: number
+          minimum: -90
+          maximum: 90
+        lng:
+          type: number
+          minimum: -180
+          maximum: 180
+        capacity:
+          type: integer
+          minimum: 1
+        occupancy:
+          type: integer
+          minimum: 0
+          default: 0
+        status:
+          type: string
+          enum:
+            - open
+            - almost full
+            - full
+            - closed
+          default: open
+      required:
+        - name
+        - place
+        - lat
+        - lng
+        - capacity
+
+    UpdateShelterRequest:
+      type: object
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        place:
+          type: string
+          minLength: 1
+        lat:
+          type: number
+          minimum: -90
+          maximum: 90
+        lng:
+          type: number
+          minimum: -180
+          maximum: 180
+        capacity:
+          type: integer
+          minimum: 1
+        occupancy:
+          type: integer
+          minimum: 0
+        status:
+          type: string
+          enum:
+            - open
+            - almost full
+            - full
+            - closed
 
 paths:
   /health:
@@ -685,8 +764,19 @@ paths:
       tags:
         - Shelters
       summary: List shelters
+      description: Available to all authenticated users. Supports optional status filtering.
       security:
         - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - open
+              - almost full
+              - full
+              - closed
       responses:
         '200':
           description: Shelter list
@@ -701,8 +791,155 @@ paths:
                       $ref: '#/components/schemas/Shelter'
                 required:
                   - shelters
+        '400':
+          description: Invalid status filter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
         '401':
           description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      tags:
+        - Shelters
+      summary: Create a shelter
+      description: Only Admin and Operator users can create shelters.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateShelterRequest'
+      responses:
+        '201':
+          description: Shelter created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  shelter:
+                    $ref: '#/components/schemas/Shelter'
+                required:
+                  - shelter
+        '400':
+          description: Invalid shelter details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '401':
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Only Admin and Operator users can create shelters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /shelters/{id}:
+    get:
+      tags:
+        - Shelters
+      summary: Get a shelter by ID
+      description: Available to all authenticated users.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Shelter details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  shelter:
+                    $ref: '#/components/schemas/Shelter'
+                required:
+                  - shelter
+        '401':
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Shelter not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    patch:
+      tags:
+        - Shelters
+      summary: Update a shelter
+      description: Only Admin and Operator users can update shelters.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateShelterRequest'
+      responses:
+        '200':
+          description: Shelter updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  shelter:
+                    $ref: '#/components/schemas/Shelter'
+                required:
+                  - shelter
+        '400':
+          description: Invalid update details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '401':
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Only Admin and Operator users can update shelters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Shelter not found
           content:
             application/json:
               schema:
