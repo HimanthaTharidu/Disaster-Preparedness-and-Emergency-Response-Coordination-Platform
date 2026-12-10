@@ -18,10 +18,14 @@ tags:
 
 components:
   securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
+    accessCookieAuth:
+      type: apiKey
+      in: cookie
+      name: dpercp_access
+    refreshCookieAuth:
+      type: apiKey
+      in: cookie
+      name: dpercp_refresh
 
   schemas:
     ErrorResponse:
@@ -110,7 +114,7 @@ components:
         - email
         - password
 
-    RefreshRequest:
+    AuthResponse:
       type: object
       properties:
         refreshToken:
@@ -435,11 +439,11 @@ paths:
               $ref: '#/components/schemas/RegisterRequest'
       responses:
         '201':
-          description: Account created and tokens issued
+          description: Account created and session cookies set
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TokenResponse'
+                $ref: '#/components/schemas/AuthResponse'
         '400':
           description: Invalid registration details
           content:
@@ -466,11 +470,11 @@ paths:
               $ref: '#/components/schemas/LoginRequest'
       responses:
         '200':
-          description: Login successful
+          description: Login successful; session cookies set
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TokenResponse'
+                $ref: '#/components/schemas/AuthResponse'
         '400':
           description: Invalid request
           content:
@@ -498,17 +502,11 @@ paths:
               $ref: '#/components/schemas/RefreshRequest'
       responses:
         '200':
-          description: New access and refresh tokens issued
+          description: Session cookies rotated
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TokenResponse'
-        '400':
-          description: Invalid request
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
+                $ref: '#/components/schemas/AuthResponse'
         '401':
           description: Refresh token is invalid, expired, or already used
           content:
@@ -529,13 +527,7 @@ paths:
               $ref: '#/components/schemas/RefreshRequest'
       responses:
         '204':
-          description: Token revoked
-        '400':
-          description: Invalid request
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
+          description: Session ended
 
   /auth/me:
     get:
@@ -543,7 +535,7 @@ paths:
         - Authentication
       summary: Get the signed-in user
       security:
-        - bearerAuth: []
+        - accessCookieAuth: []
       responses:
         '200':
           description: Current user
@@ -570,7 +562,7 @@ paths:
       summary: List incidents
       description: Available to all authenticated users (Admin, Operator, and Field).
       security:
-        - bearerAuth: []
+        - accessCookieAuth: []
       parameters:
         - name: status
           in: query
@@ -669,7 +661,7 @@ paths:
       summary: Get an incident by ID
       description: Available to all authenticated users (Admin, Operator, and Field).
       security:
-        - bearerAuth: []
+        - accessCookieAuth: []
       parameters:
         - name: id
           in: path

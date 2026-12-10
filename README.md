@@ -89,9 +89,9 @@ The dev server runs on `http://localhost:5173`. `npm run build` makes a producti
 | Variable | Meaning |
 |---|---|
 | `VITE_AUTH_MODE` | `preview` (the example value) or `api`. Anything other than `api` is treated as preview. |
-| `VITE_API_BASE_URL` | API address. Without it, `src/api/auth.js` falls back to `http://localhost:3000`, while `incidents.js` and `shelters.js` fall back to `http://localhost:3001`. |
+| `VITE_API_BASE_URL` | API address. Without it, all frontend API helpers use `http://localhost:3000`. |
 
-In preview mode the login and registration forms send nothing and no session is created, so the route guard sends you back to `/login` and the dashboard cannot be opened. To use the dashboard, set `VITE_AUTH_MODE=api`, make sure the backend is running, and keep `VITE_API_BASE_URL` set (the example file uses `http://localhost:3000`) so all three API files talk to the same server. The session lives in memory only, so a page reload signs you out.
+Preview mode uses a demo session without making authentication requests. In API mode, access and refresh tokens are stored only in HttpOnly cookies; JavaScript receives only the user profile. The frontend restores the profile through `/auth/me` after a page reload and sends cookies with API requests. Configure `CORS_ORIGIN` to the exact frontend origin. Cookies use `SameSite=Lax` in development and `SameSite=None; Secure` in production; auth write requests also validate their `Origin`. To use the dashboard with real accounts, set `VITE_AUTH_MODE=api`, make sure the backend is running, and keep `VITE_API_BASE_URL` set (the example file uses `http://localhost:3000`).
 
 ## Seed accounts
 
@@ -108,16 +108,16 @@ The password is in `backend/data/users.json`. These are development accounts onl
 | Method and path | Access | What it does |
 |---|---|---|
 | `GET /health` | open | status and uptime |
-| `POST /auth/register` | open | creates a `field` user, returns tokens and user (201) |
-| `POST /auth/login` | open | email and password, returns access token, refresh token and user |
-| `POST /auth/refresh` | open, needs refresh token | swaps a refresh token for a new pair |
-| `POST /auth/logout` | open, needs refresh token | revokes the refresh token (204) |
+| `POST /auth/register` | open | creates a `field` user, sets HttpOnly session cookies and returns user (201) |
+| `POST /auth/login` | open | sets HttpOnly session cookies and returns user |
+| `POST /auth/refresh` | session cookie | rotates the access and refresh cookies |
+| `POST /auth/logout` | session cookie | revokes the refresh cookie and clears both cookies (204) |
 | `GET /auth/me` | signed in | current user |
 | `GET /incidents` | operator, admin | list, newest first, filter with `?status=` (`new`, `verified`, `assigned`, `resolved`) and `?priority=` (`critical`, `high`, `medium`, `low`) |
 | `GET /incidents/:id` | operator, admin | one incident |
 | `GET /shelters` | signed in | shelters with capacity and occupancy |
 
-Protected routes expect `Authorization: Bearer <accessToken>`. The full request and response shapes are in `backend/docs/openapi.yaml`.
+Protected routes authenticate with the HttpOnly access cookie. Authentication write requests also validate the `Origin` header against `CORS_ORIGIN`. The full request and response shapes are in `backend/docs/openapi.yaml`.
 
 ## Tests
 

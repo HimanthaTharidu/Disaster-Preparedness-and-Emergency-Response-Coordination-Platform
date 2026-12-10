@@ -1,10 +1,11 @@
 import { verifyAccessToken } from '../utils/token.js';
 import { findById } from '../repositories/users.repository.js';
 import { HttpError } from '../utils/httpError.js';
+import { ACCESS_COOKIE } from '../utils/authCookies.js';
 
 export async function requireAuth(req, res, next) {
-  const [scheme, token] = (req.headers.authorization || '').split(' ');
-  if (scheme !== 'Bearer' || !token) throw new HttpError(401, 'Sign in first');
+  const token = req.cookies[ACCESS_COOKIE];
+  if (!token) throw new HttpError(401, 'Sign in first');
 
   let payload;
   try {
