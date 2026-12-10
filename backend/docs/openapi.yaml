@@ -13,7 +13,8 @@ tags:
   - name: Health
   - name: Authentication
   - name: Incidents
-  - name: Shelters
+  - name: SheltersPS C:\Users\ASUS\Desktop\software Project2> git status --short
+
 
 components:
   securitySchemes:
@@ -151,6 +152,7 @@ components:
         status:
           type: string
           enum:
+            - reported
             - new
             - verified
             - assigned
@@ -159,8 +161,12 @@ components:
           type: string
         lat:
           type: number
+          minimum: -90
+          maximum: 90
         lng:
           type: number
+          minimum: -180
+          maximum: 180
         reportedAt:
           type: string
           format: date-time
@@ -181,6 +187,111 @@ components:
         - reportedAt
         - description
         - peopleAtRisk
+
+    CreateIncidentRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: Flood near Matara
+        hazard:
+          type: string
+          minLength: 1
+          example: Flood
+        priority:
+          type: string
+          enum:
+            - critical
+            - high
+            - medium
+            - low
+          example: high
+        status:
+          type: string
+          enum:
+            - reported
+            - new
+            - verified
+            - assigned
+            - resolved
+          default: reported
+        place:
+          type: string
+          minLength: 1
+          example: Matara
+        lat:
+          type: number
+          minimum: -90
+          maximum: 90
+          example: 5.9485
+        lng:
+          type: number
+          minimum: -180
+          maximum: 180
+          example: 80.5353
+        description:
+          type: string
+          minLength: 1
+          example: Heavy rainfall causing flooding.
+        peopleAtRisk:
+          type: integer
+          minimum: 0
+          example: 25
+      required:
+        - title
+        - hazard
+        - priority
+        - place
+        - lat
+        - lng
+        - description
+        - peopleAtRisk
+
+    UpdateIncidentRequest:
+      type: object
+      minProperties: 1
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        hazard:
+          type: string
+          minLength: 1
+        priority:
+          type: string
+          enum:
+            - critical
+            - high
+            - medium
+            - low
+        status:
+          type: string
+          enum:
+            - reported
+            - new
+            - verified
+            - assigned
+            - resolved
+        place:
+          type: string
+          minLength: 1
+        lat:
+          type: number
+          minimum: -90
+          maximum: 90
+        lng:
+          type: number
+          minimum: -180
+          maximum: 180
+        description:
+          type: string
+          minLength: 1
+        peopleAtRisk:
+          type: integer
+          minimum: 0
 
     Shelter:
       type: object
@@ -457,7 +568,7 @@ paths:
       tags:
         - Incidents
       summary: List incidents
-      description: Available to operator and admin users.
+      description: Available to all authenticated users (Admin, Operator, and Field).
       security:
         - bearerAuth: []
       parameters:
@@ -466,6 +577,7 @@ paths:
           schema:
             type: string
             enum:
+              - reported
               - new
               - verified
               - assigned
@@ -505,8 +617,46 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      tags:
+        - Incidents
+      summary: Create a new incident
+      description: Only Admin and Operator users can create incidents.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateIncidentRequest'
+      responses:
+        '201':
+          description: Incident created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  incident:
+                    $ref: '#/components/schemas/Incident'
+                required:
+                  - incident
+        '400':
+          description: Invalid incident details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '401':
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: User role does not have access
+          description: Only Admin and Operator users can create incidents
           content:
             application/json:
               schema:
@@ -517,6 +667,7 @@ paths:
       tags:
         - Incidents
       summary: Get an incident by ID
+      description: Available to all authenticated users (Admin, Operator, and Field).
       security:
         - bearerAuth: []
       parameters:
@@ -544,8 +695,59 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Incident not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    patch:
+      tags:
+        - Incidents
+      summary: Update an existing incident
+      description: Only Admin and Operator users can update incidents. At least one field must be provided.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateIncidentRequest'
+      responses:
+        '200':
+          description: Incident updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  incident:
+                    $ref: '#/components/schemas/Incident'
+                required:
+                  - incident
+        '400':
+          description: Invalid update details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '401':
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: User role does not have access
+          description: Only Admin and Operator users can update incidents
           content:
             application/json:
               schema:
