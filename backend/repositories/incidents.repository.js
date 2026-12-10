@@ -1,3 +1,4 @@
+
 import { prisma } from '../db/prisma.js';
 
 export const list = ({ status, priority } = {}) =>
@@ -26,4 +27,9 @@ export const update = (id, data) =>
   prisma.incident.update({
     where: { id },
     data,
+  });
+
+export const remove = (id) =>
+  prisma.incident.delete({
+    where: { id },
   });

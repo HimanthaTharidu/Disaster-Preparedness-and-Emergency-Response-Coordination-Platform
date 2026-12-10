@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -31,14 +26,32 @@ enum IncidentPriority {
   critical
 }
 
+enum ResourceRequestStatus {
+  pending
+  approved
+  rejected
+  fulfilled
+  cancelled
+}
+
+enum StockMovementType {
+  received
+  distributed
+  transferred
+  adjustment
+}
+
 model User {
-  id           String         @id @default(uuid()) @db.Uuid
-  name         String
-  email        String         @unique
-  passwordHash String
-  role         UserRole
+  id            String         @id @default(uuid()) @db.Uuid
+  name          String
+  email         String         @unique
+  passwordHash  String
+  role          UserRole
   refreshTokens RefreshToken[]
-  phoneNumber String? @db.VarChar(20)
+  phoneNumber   String?        @db.VarChar(20)
+
+  resourceRequests ResourceRequest[] @relation("RequestedBy")
+  stockMovements   StockMovement[]   @relation("PerformedBy")
 }
 
 model Incident {
@@ -46,24 +59,24 @@ model Incident {
   title        String
   hazard       String
   priority     String
-  status       String
+  status       String   @default("reported")
   place        String
   lat          Float
   lng          Float
-  reportedAt   DateTime
+  reportedAt   DateTime @default(now())
   description  String
   peopleAtRisk Int
 }
 
 model Shelter {
-  id       String @id @default(uuid()) @db.Uuid
-  name     String
-  place    String
-  lat      Float
-  lng      Float
-  capacity Int
+  id        String @id @default(uuid()) @db.Uuid
+  name      String
+  place     String
+  lat       Float
+  lng       Float
+  capacity  Int
   occupancy Int
-  status   String
+  status    String
 }
 
 model RefreshToken {
@@ -74,4 +87,98 @@ model RefreshToken {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+model Resource {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique
+  category    String
+  unit        String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  inventories  Inventory[]
+  requestItems ResourceRequestItem[]
+  movements    StockMovement[]
+}
+
+model Depot {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  location  String
+  lat       Float?
+  lng       Float?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  inventories       Inventory[]
+  outgoingMovements StockMovement[] @relation("FromDepot")
+  incomingMovements StockMovement[] @relation("ToDepot")
+
+  @@unique([name, location])
+}
+
+model Inventory {
+  id         String   @id @default(uuid()) @db.Uuid
+  resourceId String   @db.Uuid
+  depotId    String   @db.Uuid
+  quantity   Int      @default(0)
+  updatedAt  DateTime @updatedAt
+
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Restrict)
+  depot    Depot    @relation(fields: [depotId], references: [id], onDelete: Restrict)
+
+  @@unique([resourceId, depotId])
+  @@index([depotId])
+}
+
+model ResourceRequest {
+  id            String                @id @default(uuid()) @db.Uuid
+  requestedById String                @db.Uuid
+  destination   String
+  status        ResourceRequestStatus @default(pending)
+  notes         String?
+  requestedAt   DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+
+  requestedBy User                  @relation("RequestedBy", fields: [requestedById], references: [id], onDelete: Restrict)
+  items       ResourceRequestItem[]
+
+  @@index([requestedById])
+  @@index([status])
+}
+
+model ResourceRequestItem {
+  id         String @id @default(uuid()) @db.Uuid
+  requestId  String @db.Uuid
+  resourceId String @db.Uuid
+  quantity   Int
+
+  request  ResourceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  resource Resource        @relation(fields: [resourceId], references: [id], onDelete: Restrict)
+
+  @@unique([requestId, resourceId])
+}
+
+model StockMovement {
+  id            String            @id @default(uuid()) @db.Uuid
+  resourceId    String            @db.Uuid
+  fromDepotId   String?           @db.Uuid
+  toDepotId     String?           @db.Uuid
+  performedById String            @db.Uuid
+  type          StockMovementType
+  quantity      Int
+  notes         String?
+  movedAt       DateTime          @default(now())
+
+  resource    Resource @relation(fields: [resourceId], references: [id], onDelete: Restrict)
+  fromDepot   Depot?   @relation("FromDepot", fields: [fromDepotId], references: [id], onDelete: Restrict)
+  toDepot     Depot?   @relation("ToDepot", fields: [toDepotId], references: [id], onDelete: Restrict)
+  performedBy User     @relation("PerformedBy", fields: [performedById], references: [id], onDelete: Restrict)
+
+  @@index([resourceId])
+  @@index([movedAt])
+  @@index([fromDepotId])
+  @@index([toDepotId])
 }
