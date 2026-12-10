@@ -1,4 +1,5 @@
 import * as notices from '../repositories/notices.repository.js';
+import { noticeLanguages } from '../schemas/notices.schema.js';
 import { HttpError } from '../utils/httpError.js';
 
 export async function listNotices(query, user) {
@@ -32,7 +33,13 @@ export async function updateNotice(id, data, user) {
   if (!['draft', 'rejected'].includes(notice.status)) {
     throw new HttpError(400, 'Only draft or rejected notices can be edited');
   }
-  return notices.update(id, { ...data, status: 'draft', submittedAt: null });
+  return notices.update(id, {
+    ...data,
+    // Adding one language must not remove the ones already saved.
+    translations: { ...notice.translations, ...data.translations },
+    status: 'draft',
+    submittedAt: null,
+  });
 }
 
 export async function submitNotice(id, user) {
@@ -43,6 +50,10 @@ export async function submitNotice(id, user) {
   }
   if (!['draft', 'rejected'].includes(notice.status)) {
     throw new HttpError(400, 'Only draft or rejected notices can be submitted');
+  }
+  const missing = noticeLanguages.filter((language) => !notice.translations[language]);
+  if (missing.length > 0) {
+    throw new HttpError(400, `Add these translations before submitting: ${missing.join(', ')}`);
   }
   return notices.update(id, { status: 'pending', submittedAt: new Date() });
 }

@@ -1,7 +1,9 @@
 import { z } from 'zod';
 
-const translationsSchema = z.record(
-  z.enum(['en', 'si', 'ta']),
+export const noticeLanguages = ['en', 'si', 'ta'];
+
+const translationsSchema = z.partialRecord(
+  z.enum(noticeLanguages),
   z.object({
     title: z.string().trim().min(1).max(200),
     body: z.string().trim().min(1).max(5000),

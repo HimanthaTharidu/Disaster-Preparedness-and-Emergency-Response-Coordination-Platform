@@ -840,6 +840,7 @@ components:
             type: string
         translations:
           type: object
+          description: Keys are en, si and ta. A draft needs at least one of them.
           minProperties: 1
           additionalProperties:
             type: object
@@ -868,6 +869,7 @@ components:
             type: string
         translations:
           type: object
+          description: Keys are en, si and ta. A draft needs at least one of them.
           minProperties: 1
           additionalProperties:
             type: object
@@ -2549,6 +2551,7 @@ paths:
     patch:
       tags: [Notices]
       summary: Update a draft notice
+      description: Translations sent here are added to the saved ones. Languages left out stay as they are.
       security:
       - accessCookieAuth: []
       parameters:
@@ -2599,6 +2602,7 @@ paths:
     post:
       tags: [Notices]
       summary: Submit a notice for approval
+      description: The notice needs en, si and ta translations before it can be submitted.
       security:
       - accessCookieAuth: []
       parameters:
@@ -2622,7 +2626,7 @@ paths:
                     $ref: '#/components/schemas/Notice'
                 required: [message, notice]
         '400':
-          description: Notice cannot be submitted in its current state
+          description: Notice cannot be submitted in its current state or a translation is missing
           content:
             application/json:
               schema:
