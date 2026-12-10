@@ -152,7 +152,6 @@ components:
           type: string
           enum: &id001
           - reported
-          - new
           - verified
           - assigned
           - resolved

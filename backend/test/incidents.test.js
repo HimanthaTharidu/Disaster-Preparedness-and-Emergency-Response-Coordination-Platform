@@ -3,14 +3,15 @@ import assert from 'node:assert/strict';
 import { startServer } from './helpers.js';
 
 let api, operator, field;
+const login = async (email) => {
+  const response = await api.request('/auth/login', {
+    body: { email, password: 'ChangeMe123!' },
+  });
+  return api.cookieHeader(response);
+};
+
 before(async () => {
   api = await startServer();
-  const login = async (email) => {
-    const response = await api.request('/auth/login', {
-      body: { email, password: 'ChangeMe123!' },
-    });
-    return api.cookieHeader(response);
-  };
   operator = await login('operator@dpercp.test');
   field = await login('field@dpercp.test');
 });
@@ -28,6 +29,23 @@ test('incidents filter by priority and reject unknown values', async () => {
   assert.ok(body.incidents.length > 0);
   assert.ok(body.incidents.every((i) => i.priority === 'critical'));
   assert.equal((await api.request('/incidents?priority=urgent', { cookies: operator })).status, 400);
+});
+
+test('a new incident shows up under the reported filter', async () => {
+  const admin = await login('admin@dpercp.test');
+  const created = await api.request('/incidents', {
+    cookies: admin,
+    body: {
+      title: 'Test incident', hazard: 'Flood', priority: 'low', place: 'Test place',
+      lat: 6.9, lng: 79.9, description: 'Created by a test', peopleAtRisk: 0,
+    },
+  });
+  const { incident } = await created.json();
+  const { incidents } = await (await api.request('/incidents?status=reported', { cookies: admin })).json();
+  await api.request(`/incidents/${incident.id}`, { cookies: admin, method: 'DELETE' });
+  assert.equal(incident.status, 'reported');
+  assert.ok(incidents.some((i) => i.id === incident.id));
+  assert.equal((await api.request('/incidents?status=new', { cookies: admin })).status, 400);
 });
 
 test('an incident can be opened by id and a missing one is a 404', async () => {
