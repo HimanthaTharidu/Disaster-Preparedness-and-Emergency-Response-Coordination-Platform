@@ -1,21 +1,10 @@
-import { getAccessToken } from "./auth";
-
-const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:3001"
-).replace(/\/+$/, "");
+import { fetchAuthenticated } from "./auth.js";
 
 export async function getShelters() {
-  const accessToken = getAccessToken();
-
-  if (!accessToken) {
-    throw new Error("Please log in to view shelters.");
-  }
-
-  const response = await fetch(`${API_BASE_URL}/shelters`, {
+  const response = await fetchAuthenticated("/shelters", {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${accessToken}`,
     },
   });
 

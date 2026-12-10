@@ -1,21 +1,10 @@
-import { getAccessToken } from "./auth.js";
-
-const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:3001"
-).replace(/\/+$/, "");
+import { fetchAuthenticated } from "./auth.js";
 
 async function request(path) {
-  const accessToken = getAccessToken();
-
-  if (!accessToken) {
-    throw new Error("Please log in to view incidents.");
-  }
-
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetchAuthenticated(path, {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${accessToken}`,
     },
   });
 

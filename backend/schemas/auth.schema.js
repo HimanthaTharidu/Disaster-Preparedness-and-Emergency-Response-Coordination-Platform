@@ -11,7 +11,3 @@ export const registerSchema = z.object({
   phoneNumber: z.string().trim().min(7).max(20).regex(/^[+]?[-\d\s().]+$/).optional(),
   password: z.string().min(8),
 });
-
-export const refreshSchema = z.object({
-  refreshToken: z.string().min(1),
-});

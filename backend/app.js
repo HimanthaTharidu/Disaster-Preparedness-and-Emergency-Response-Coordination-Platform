@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import healthRoute from './routes/health.route.js';
 import authRoute from './routes/auth.route.js';
 import incidentsRoute from './routes/incidents.route.js';
@@ -16,6 +17,7 @@ import stockMovementsRoute from './routes/stock-movements.route.js';
 const app = express();
 
 app.use(cors({ origin: process.env.CORS_ORIGIN, credentials: true }));
+app.use(cookieParser());
 app.use(express.json());
 
 const openApiDocument = parse(
