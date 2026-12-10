@@ -16,6 +16,7 @@ tags:
 - name: Inventory
 - name: Resource Requests
 - name: Stock Movements
+- name: Notices
 components:
   securitySchemes:
     accessCookieAuth:
@@ -775,6 +776,107 @@ components:
         provide exactly one depot ID. toDepotId increases stock and fromDepotId decreases stock.
 
         '
+    Notice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        hazard:
+          type: string
+        severity:
+          type: string
+          enum: [advisory, warning, emergency]
+        areas:
+          type: array
+          items:
+            type: string
+        translations:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              title:
+                type: string
+              body:
+                type: string
+            required: [title, body]
+        status:
+          type: string
+          enum: [draft, pending, approved, rejected]
+        createdById:
+          type: string
+          format: uuid
+        approvedById:
+          type: [string, 'null']
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        submittedAt:
+          type: [string, 'null']
+          format: date-time
+        approvedAt:
+          type: [string, 'null']
+          format: date-time
+      required: [id, hazard, severity, areas, translations, status, createdById, createdAt, updatedAt]
+    CreateNoticeRequest:
+      type: object
+      properties:
+        hazard:
+          type: string
+          minLength: 1
+          maxLength: 100
+        severity:
+          type: string
+          enum: [advisory, warning, emergency]
+        areas:
+          type: array
+          minItems: 1
+          items:
+            type: string
+        translations:
+          type: object
+          minProperties: 1
+          additionalProperties:
+            type: object
+            properties:
+              title:
+                type: string
+              body:
+                type: string
+            required: [title, body]
+      required: [hazard, severity, areas, translations]
+    UpdateNoticeRequest:
+      type: object
+      minProperties: 1
+      properties:
+        hazard:
+          type: string
+          minLength: 1
+          maxLength: 100
+        severity:
+          type: string
+          enum: [advisory, warning, emergency]
+        areas:
+          type: array
+          minItems: 1
+          items:
+            type: string
+        translations:
+          type: object
+          minProperties: 1
+          additionalProperties:
+            type: object
+            properties:
+              title:
+                type: string
+              body:
+                type: string
+            required: [title, body]
 paths:
   /health:
     get:
@@ -2325,6 +2427,270 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
           description: Stock movement not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /notices:
+    get:
+      tags: [Notices]
+      summary: List notices
+      description: Operators and admins can filter all notices. Field users see approved notices only.
+      security:
+      - accessCookieAuth: []
+      parameters:
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum: [draft, pending, approved, rejected]
+      - name: hazard
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Notices
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  notices:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Notice'
+                required: [notices]
+        '401':
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags: [Notices]
+      summary: Save a notice draft
+      description: Operators and admins can create notice drafts.
+      security:
+      - accessCookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateNoticeRequest'
+      responses:
+        '201':
+          description: Draft saved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  notice:
+                    $ref: '#/components/schemas/Notice'
+                required: [message, notice]
+        '400':
+          description: Invalid notice
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '401':
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Operator or Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /notices/{id}:
+    get:
+      tags: [Notices]
+      summary: Get a notice
+      security:
+      - accessCookieAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Notice details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  notice:
+                    $ref: '#/components/schemas/Notice'
+                required: [notice]
+        '401':
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Notice not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    patch:
+      tags: [Notices]
+      summary: Update a draft notice
+      security:
+      - accessCookieAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateNoticeRequest'
+      responses:
+        '200':
+          description: Draft updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  notice:
+                    $ref: '#/components/schemas/Notice'
+                required: [message, notice]
+        '400':
+          description: Invalid update or notice is not editable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '403':
+          description: Only the creator or an admin can edit this notice
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Notice not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /notices/{id}/submit:
+    post:
+      tags: [Notices]
+      summary: Submit a notice for approval
+      security:
+      - accessCookieAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Notice submitted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  notice:
+                    $ref: '#/components/schemas/Notice'
+                required: [message, notice]
+        '400':
+          description: Notice cannot be submitted in its current state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Only the creator or an admin can submit this notice
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Notice not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /notices/{id}/review:
+    post:
+      tags: [Notices]
+      summary: Approve or reject a pending notice
+      description: Admin only. Approved notices become visible to field users.
+      security:
+      - accessCookieAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [approved, rejected]
+              required: [status]
+      responses:
+        '200':
+          description: Notice reviewed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  notice:
+                    $ref: '#/components/schemas/Notice'
+                required: [message, notice]
+        '400':
+          description: Notice is not pending approval
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Notice not found
           content:
             application/json:
               schema:

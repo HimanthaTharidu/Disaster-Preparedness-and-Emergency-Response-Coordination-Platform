@@ -14,6 +14,7 @@ import depotsRoute from './routes/depots.route.js';
 import inventoryRoute from './routes/inventory.route.js';
 import resourceRequestsRoute from './routes/resource-requests.route.js';
 import stockMovementsRoute from './routes/stock-movements.route.js';
+import noticesRoute from './routes/notices.route.js';
 const app = express();
 
 app.use(cors({ origin: process.env.CORS_ORIGIN, credentials: true }));
@@ -35,6 +36,7 @@ app.use('/depots', depotsRoute);
 app.use('/inventory', inventoryRoute);
 app.use('/resource-requests', resourceRequestsRoute);
 app.use('/stock-movements', stockMovementsRoute);
+app.use('/notices', noticesRoute);
 
 app.use(notFound);
 app.use(errorHandler);
