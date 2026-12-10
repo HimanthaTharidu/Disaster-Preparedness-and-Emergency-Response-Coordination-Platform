@@ -1,3 +1,6 @@
+import axios from 'axios';
+import api from './axiosInstance.js';
+
 export class AuthError extends Error
 {
     constructor(code)
@@ -18,10 +21,6 @@ export class AuthError extends Error
 }
 
 export const previewMode = import.meta.env.VITE_AUTH_MODE !== 'api';
-
-const baseUrl = (
-    import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'
-).replace(/\/+$/, '');
 
 try
 {
@@ -67,36 +66,41 @@ export function clearSession()
 
 async function send(path, { method = 'POST', body } = {})
 {
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 15000);
-
     try
     {
-        const response = await fetch(`${baseUrl}${path}`, {
+        const response = await api.request({
+            url: path,
             method,
-            credentials: 'include',
-            ...(body === undefined
-                ? {}
-                : {
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(body)
-                }),
-            signal: controller.signal
+            data: body
         });
 
-        if (!response.ok)
+        return response.data;
+    }
+    catch (error)
+    {
+        if (axios.isAxiosError(error))
         {
-            if (response.status === 401 || response.status === 403)
+            if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT')
+            {
+                throw new AuthError('timeout');
+            }
+
+            if (!error.response)
+            {
+                throw new AuthError('network');
+            }
+
+            if ([401, 403].includes(error.response.status))
             {
                 throw new AuthError('invalid');
             }
 
-            if (response.status === 409)
+            if (error.response.status === 409)
             {
                 throw new AuthError('duplicate');
             }
 
-            if (response.status === 400 || response.status === 422)
+            if ([400, 422].includes(error.response.status))
             {
                 throw new AuthError('validation');
             }
@@ -104,32 +108,12 @@ async function send(path, { method = 'POST', body } = {})
             throw new AuthError('server');
         }
 
-        return response;
-    }
-    catch (error)
-    {
-        if (error instanceof AuthError)
-        {
-            throw error;
-        }
-
-        if (error instanceof DOMException && error.name === 'AbortError')
-        {
-            throw new AuthError('timeout');
-        }
-
-        throw new AuthError('network');
-    }
-    finally
-    {
-        window.clearTimeout(timer);
+        throw error;
     }
 }
 
-async function readUser(response)
+function readUser(data)
 {
-    const data = await response.json();
-
     if (!data || !data.user || typeof data.user !== 'object')
     {
         throw new AuthError('server');
@@ -150,14 +134,14 @@ export async function signIn(input)
         });
     }
 
-    const response = await send('/auth/login', {
+    const data = await send('/auth/login', {
         body: {
             email: input.identifier.trim(),
             password: input.password
         }
     });
 
-    return setSession(await readUser(response));
+    return setSession(readUser(data));
 }
 
 export async function register(input)
@@ -168,7 +152,7 @@ export async function register(input)
     }
 
     const phoneNumber = input.phone?.trim();
-    const response = await send('/auth/register', {
+    const data = await send('/auth/register', {
         body: {
             name: input.full_name.trim(),
             email: input.email.trim(),
@@ -177,7 +161,7 @@ export async function register(input)
         }
     });
 
-    return setSession(await readUser(response));
+    return setSession(readUser(data));
 }
 
 export async function logout()
@@ -281,33 +265,45 @@ export async function restoreSession()
     return restorePromise;
 }
 
-export async function fetchAuthenticated(path, options = {})
+export async function requestAuthenticated(path, options = {})
 {
     if (!session)
     {
         throw new AuthError('invalid');
     }
 
-    const request = () => fetch(`${baseUrl}${path}`, {
+    const request = () => api.request({
         ...options,
-        credentials: 'include'
+        url: path,
+        withCredentials: true
     });
 
-    let response = await request();
-
-    if (response.status !== 401)
+    try
     {
-        return response;
+        return await request();
+    }
+    catch (error)
+    {
+        if (!axios.isAxiosError(error) || error.response?.status !== 401)
+        {
+            throw error;
+        }
     }
 
     await refreshSession();
-    response = await request();
 
-    if (response.status === 401)
+    try
     {
-        clearSession();
-        throw new AuthError('invalid');
+        return await request();
     }
+    catch (error)
+    {
+        if (axios.isAxiosError(error) && error.response?.status === 401)
+        {
+            clearSession();
+            throw new AuthError('invalid');
+        }
 
-    return response;
+        throw error;
+    }
 }
