@@ -1,12 +1,17 @@
+
 import { verifyAccessToken } from '../utils/token.js';
 import { findById } from '../repositories/users.repository.js';
 import { HttpError } from '../utils/httpError.js';
 
 export async function requireAuth(req, res, next) {
   const [scheme, token] = (req.headers.authorization || '').split(' ');
-  if (scheme !== 'Bearer' || !token) throw new HttpError(401, 'Sign in first');
+
+  if (scheme !== 'Bearer' || !token) {
+    throw new HttpError(401, 'Sign in first');
+  }
 
   let payload;
+
   try {
     payload = verifyAccessToken(token);
   } catch {
@@ -14,12 +19,22 @@ export async function requireAuth(req, res, next) {
   }
 
   const user = await findById(payload.sub);
-  if (!user) throw new HttpError(401, 'Your session has expired. Sign in again');
+
+  if (!user || !user.isActive) {
+    throw new HttpError(
+      401,
+      'Your session has expired or your account is inactive. Sign in again'
+    );
+  }
+
   req.user = user;
   next();
 }
 
 export const requireRole = (...roles) => (req, res, next) => {
-  if (!roles.includes(req.user.role)) throw new HttpError(403, 'You do not have access to this');
+  if (!roles.includes(req.user.role)) {
+    throw new HttpError(403, 'You do not have access to this');
+  }
+
   next();
 };

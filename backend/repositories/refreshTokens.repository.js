@@ -49,3 +49,11 @@ export async function revoke(token) {
 
   return result.count > 0;
 }
+
+export async function revokeAllForUser(userId) {
+  const result = await prisma.refreshToken.deleteMany({
+    where: { userId },
+  });
+
+  return result.count;
+}
