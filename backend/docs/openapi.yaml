@@ -2,10 +2,11 @@ openapi: 3.1.0
 info:
   title: Disaster Preparedness and Emergency Response Coordination API
   version: 1.0.0
-  description: API for user authentication, disaster incidents, emergency shelters, resources, and depots.
+  description: API for authentication, disaster incidents, emergency shelters,
+    resources, depots, volunteer coordination, teams, and tasks.
 servers:
-- url: http://localhost:3000
-  description: Local development server
+  - url: http://localhost:3000
+    description: Local development server
 tags:
 - name: Health
 - name: Authentication
@@ -16,7 +17,6 @@ tags:
 - name: Inventory
 - name: Resource Requests
 - name: Stock Movements
-- name: Notices
 components:
   securitySchemes:
     accessCookieAuth:
@@ -27,8 +27,6 @@ components:
       type: apiKey
       in: cookie
       name: dpercp_refresh
-
-
   schemas:
     ErrorResponse:
       type: object
@@ -36,7 +34,7 @@ components:
         error:
           type: string
       required:
-      - error
+        - error
     ValidationErrorResponse:
       type: object
       properties:
@@ -49,8 +47,8 @@ components:
             type: object
             additionalProperties: true
       required:
-      - error
-      - issues
+        - error
+        - issues
     User:
       type: object
       properties:
@@ -64,19 +62,19 @@ components:
           format: email
         phoneNumber:
           type:
-          - string
-          - 'null'
+            - string
+            - "null"
         role:
           type: string
           enum:
-          - operator
-          - admin
-          - field
+            - operator
+            - admin
+            - field
       required:
-      - id
-      - name
-      - email
-      - role
+        - id
+        - name
+        - email
+        - role
     LoginRequest:
       type: object
       properties:
@@ -87,8 +85,8 @@ components:
           type: string
           minLength: 1
       required:
-      - email
-      - password
+        - email
+        - password
     RegisterRequest:
       type: object
       properties:
@@ -111,14 +109,13 @@ components:
         - name
         - email
         - password
-
     AuthResponse:
       type: object
       properties:
         user:
-          $ref: '#/components/schemas/User'
+          $ref: "#/components/schemas/User"
       required:
-      - user
+        - user
     TokenResponse:
       type: object
       properties:
@@ -127,11 +124,11 @@ components:
         refreshToken:
           type: string
         user:
-          $ref: '#/components/schemas/User'
+          $ref: "#/components/schemas/User"
       required:
-      - accessToken
-      - refreshToken
-      - user
+        - accessToken
+        - refreshToken
+        - user
     Incident:
       type: object
       properties:
@@ -145,14 +142,15 @@ components:
         priority:
           type: string
           enum:
-          - critical
-          - high
-          - medium
-          - low
+            - critical
+            - high
+            - medium
+            - low
         status:
           type: string
           enum: &id001
           - reported
+          - new
           - verified
           - assigned
           - resolved
@@ -176,17 +174,17 @@ components:
           type: integer
           minimum: 0
       required:
-      - id
-      - title
-      - hazard
-      - priority
-      - status
-      - place
-      - lat
-      - lng
-      - reportedAt
-      - description
-      - peopleAtRisk
+        - id
+        - title
+        - hazard
+        - priority
+        - status
+        - place
+        - lat
+        - lng
+        - reportedAt
+        - description
+        - peopleAtRisk
     CreateIncidentRequest:
       type: object
       properties:
@@ -201,10 +199,10 @@ components:
         priority:
           type: string
           enum:
-          - critical
-          - high
-          - medium
-          - low
+            - critical
+            - high
+            - medium
+            - low
         status:
           type: string
           enum: *id001
@@ -229,14 +227,14 @@ components:
           type: integer
           minimum: 0
       required:
-      - title
-      - hazard
-      - priority
-      - place
-      - lat
-      - lng
-      - description
-      - peopleAtRisk
+        - title
+        - hazard
+        - priority
+        - place
+        - lat
+        - lng
+        - description
+        - peopleAtRisk
     UpdateIncidentRequest:
       type: object
       minProperties: 1
@@ -252,10 +250,10 @@ components:
         priority:
           type: string
           enum:
-          - critical
-          - high
-          - medium
-          - low
+            - critical
+            - high
+            - medium
+            - low
         status:
           type: string
           enum: *id001
@@ -298,19 +296,19 @@ components:
         status:
           type: string
           enum:
-          - open
-          - almost full
-          - full
-          - closed
+            - open
+            - almost full
+            - full
+            - closed
       required:
-      - id
-      - name
-      - place
-      - lat
-      - lng
-      - capacity
-      - occupancy
-      - status
+        - id
+        - name
+        - place
+        - lat
+        - lng
+        - capacity
+        - occupancy
+        - status
     CreateShelterRequest:
       type: object
       properties:
@@ -339,17 +337,17 @@ components:
         status:
           type: string
           enum:
-          - open
-          - almost full
-          - full
-          - closed
+            - open
+            - almost full
+            - full
+            - closed
           default: open
       required:
-      - name
-      - place
-      - lat
-      - lng
-      - capacity
+        - name
+        - place
+        - lat
+        - lng
+        - capacity
     UpdateShelterRequest:
       type: object
       minProperties: 1
@@ -378,10 +376,10 @@ components:
         status:
           type: string
           enum:
-          - open
-          - almost full
-          - full
-          - closed
+            - open
+            - almost full
+            - full
+            - closed
     Resource:
       type: object
       properties:
@@ -396,8 +394,8 @@ components:
           type: string
         description:
           type:
-          - string
-          - 'null'
+            - string
+            - "null"
         createdAt:
           type: string
           format: date-time
@@ -405,12 +403,12 @@ components:
           type: string
           format: date-time
       required:
-      - id
-      - name
-      - category
-      - unit
-      - createdAt
-      - updatedAt
+        - id
+        - name
+        - category
+        - unit
+        - createdAt
+        - updatedAt
     CreateResourceRequest:
       type: object
       properties:
@@ -429,9 +427,9 @@ components:
         description:
           type: string
       required:
-      - name
-      - category
-      - unit
+        - name
+        - category
+        - unit
     UpdateResourceRequest:
       type: object
       minProperties: 1
@@ -462,12 +460,12 @@ components:
           type: string
         lat:
           type:
-          - number
-          - 'null'
+            - number
+            - "null"
         lng:
           type:
-          - number
-          - 'null'
+            - number
+            - "null"
         createdAt:
           type: string
           format: date-time
@@ -475,11 +473,11 @@ components:
           type: string
           format: date-time
       required:
-      - id
-      - name
-      - location
-      - createdAt
-      - updatedAt
+        - id
+        - name
+        - location
+        - createdAt
+        - updatedAt
     CreateDepotRequest:
       type: object
       properties:
@@ -500,8 +498,8 @@ components:
           minimum: -180
           maximum: 180
       required:
-      - name
-      - location
+        - name
+        - location
     UpdateDepotRequest:
       type: object
       minProperties: 1
@@ -541,17 +539,17 @@ components:
           type: string
           format: date-time
         resource:
-          $ref: '#/components/schemas/Resource'
+          $ref: "#/components/schemas/Resource"
         depot:
-          $ref: '#/components/schemas/Depot'
+          $ref: "#/components/schemas/Depot"
       required:
-      - id
-      - resourceId
-      - depotId
-      - quantity
-      - updatedAt
-      - resource
-      - depot
+        - id
+        - resourceId
+        - depotId
+        - quantity
+        - updatedAt
+        - resource
+        - depot
     CreateInventoryRequest:
       type: object
       properties:
@@ -565,9 +563,9 @@ components:
           type: integer
           minimum: 0
       required:
-      - resourceId
-      - depotId
-      - quantity
+        - resourceId
+        - depotId
+        - quantity
     UpdateInventoryRequest:
       type: object
       minProperties: 1
@@ -576,7 +574,7 @@ components:
           type: integer
           minimum: 0
       required:
-      - quantity
+        - quantity
     ResourceRequestItem:
       type: object
       properties:
@@ -590,12 +588,12 @@ components:
           type: integer
           minimum: 1
         resource:
-          $ref: '#/components/schemas/Resource'
+          $ref: "#/components/schemas/Resource"
       required:
-      - requestId
-      - resourceId
-      - quantity
-      - resource
+        - requestId
+        - resourceId
+        - quantity
+        - resource
     ResourceRequest:
       type: object
       properties:
@@ -610,15 +608,15 @@ components:
         status:
           type: string
           enum:
-          - pending
-          - approved
-          - rejected
-          - fulfilled
-          - cancelled
+            - pending
+            - approved
+            - rejected
+            - fulfilled
+            - cancelled
         notes:
           type:
-          - string
-          - 'null'
+            - string
+            - "null"
         requestedAt:
           type: string
           format: date-time
@@ -626,20 +624,20 @@ components:
           type: string
           format: date-time
         requestedBy:
-          $ref: '#/components/schemas/User'
+          $ref: "#/components/schemas/User"
         items:
           type: array
           items:
-            $ref: '#/components/schemas/ResourceRequestItem'
+            $ref: "#/components/schemas/ResourceRequestItem"
       required:
-      - id
-      - requestedById
-      - destination
-      - status
-      - requestedAt
-      - updatedAt
-      - requestedBy
-      - items
+        - id
+        - requestedById
+        - destination
+        - status
+        - requestedAt
+        - updatedAt
+        - requestedBy
+        - items
     SubmitResourceRequest:
       type: object
       properties:
@@ -663,22 +661,22 @@ components:
                 type: integer
                 minimum: 1
             required:
-            - resourceId
-            - quantity
+              - resourceId
+              - quantity
       required:
-      - destination
-      - items
+        - destination
+        - items
     UpdateResourceRequestStatus:
       type: object
       properties:
         status:
           type: string
           enum:
-          - approved
-          - rejected
-          - cancelled
+            - approved
+            - rejected
+            - cancelled
       required:
-      - status
+        - status
     StockMovement:
       type: object
       properties:
@@ -690,13 +688,13 @@ components:
           format: uuid
         fromDepotId:
           type:
-          - string
-          - 'null'
+            - string
+            - "null"
           format: uuid
         toDepotId:
           type:
-          - string
-          - 'null'
+            - string
+            - "null"
           format: uuid
         performedById:
           type: string
@@ -704,43 +702,43 @@ components:
         type:
           type: string
           enum:
-          - received
-          - distributed
-          - transferred
-          - adjustment
+            - received
+            - distributed
+            - transferred
+            - adjustment
         quantity:
           type: integer
           minimum: 1
         notes:
           type:
-          - string
-          - 'null'
+            - string
+            - "null"
         movedAt:
           type: string
           format: date-time
         resource:
-          $ref: '#/components/schemas/Resource'
+          $ref: "#/components/schemas/Resource"
         fromDepot:
           oneOf:
-          - $ref: '#/components/schemas/Depot'
-          - type: 'null'
+            - $ref: "#/components/schemas/Depot"
+            - type: "null"
         toDepot:
           oneOf:
-          - $ref: '#/components/schemas/Depot'
-          - type: 'null'
+            - $ref: "#/components/schemas/Depot"
+            - type: "null"
         performedBy:
-          $ref: '#/components/schemas/User'
+          $ref: "#/components/schemas/User"
       required:
-      - id
-      - resourceId
-      - performedById
-      - type
-      - quantity
-      - movedAt
-      - resource
-      - fromDepot
-      - toDepot
-      - performedBy
+        - id
+        - resourceId
+        - performedById
+        - type
+        - quantity
+        - movedAt
+        - resource
+        - fromDepot
+        - toDepot
+        - performedBy
     CreateStockMovementRequest:
       type: object
       properties:
@@ -750,10 +748,10 @@ components:
         type:
           type: string
           enum:
-          - received
-          - distributed
-          - transferred
-          - adjustment
+            - received
+            - distributed
+            - transferred
+            - adjustment
         quantity:
           type: integer
           minimum: 1
@@ -775,117 +773,14 @@ components:
         provide exactly one depot ID. toDepotId increases stock and fromDepotId decreases stock.
 
         '
-    Notice:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        hazard:
-          type: string
-        severity:
-          type: string
-          enum: [advisory, warning, emergency]
-        areas:
-          type: array
-          items:
-            type: string
-        translations:
-          type: object
-          additionalProperties:
-            type: object
-            properties:
-              title:
-                type: string
-              body:
-                type: string
-            required: [title, body]
-        status:
-          type: string
-          enum: [draft, pending, approved, rejected]
-        createdById:
-          type: string
-          format: uuid
-        approvedById:
-          type: [string, 'null']
-          format: uuid
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-        submittedAt:
-          type: [string, 'null']
-          format: date-time
-        approvedAt:
-          type: [string, 'null']
-          format: date-time
-      required: [id, hazard, severity, areas, translations, status, createdById, createdAt, updatedAt]
-    CreateNoticeRequest:
-      type: object
-      properties:
-        hazard:
-          type: string
-          minLength: 1
-          maxLength: 100
-        severity:
-          type: string
-          enum: [advisory, warning, emergency]
-        areas:
-          type: array
-          minItems: 1
-          items:
-            type: string
-        translations:
-          type: object
-          description: Keys are en, si and ta. A draft needs at least one of them.
-          minProperties: 1
-          additionalProperties:
-            type: object
-            properties:
-              title:
-                type: string
-              body:
-                type: string
-            required: [title, body]
-      required: [hazard, severity, areas, translations]
-    UpdateNoticeRequest:
-      type: object
-      minProperties: 1
-      properties:
-        hazard:
-          type: string
-          minLength: 1
-          maxLength: 100
-        severity:
-          type: string
-          enum: [advisory, warning, emergency]
-        areas:
-          type: array
-          minItems: 1
-          items:
-            type: string
-        translations:
-          type: object
-          description: Keys are en, si and ta. A draft needs at least one of them.
-          minProperties: 1
-          additionalProperties:
-            type: object
-            properties:
-              title:
-                type: string
-              body:
-                type: string
-            required: [title, body]
 paths:
   /health:
     get:
       tags:
-      - Health
+        - Health
       summary: Check whether the API is running
       responses:
-        '200':
+        "200":
           description: API is healthy
           content:
             application/json:
@@ -900,7 +795,7 @@ paths:
   /auth/register:
     post:
       tags:
-      - Authentication
+        - Authentication
       summary: Register a field user
       description: New registrations receive the field role.
       requestBody:
@@ -908,96 +803,97 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/RegisterRequest'
+              $ref: "#/components/schemas/RegisterRequest"
       responses:
-        '201':
+        "201":
           description: Account created and session cookies set
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AuthResponse'
-        '400':
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
           description: Invalid registration details
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
-        '409':
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "409":
           description: An account with this email already exists
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
   /auth/login:
     post:
       tags:
-      - Authentication
+        - Authentication
       summary: Log in
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/LoginRequest'
+              $ref: "#/components/schemas/LoginRequest"
       responses:
-        '200':
+        "200":
           description: Login successful; session cookies set
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AuthResponse'
-        '400':
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
           description: Invalid request
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
-        '401':
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
           description: Invalid email or password
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
   /auth/refresh:
     post:
       tags:
-      - Authentication
+        - Authentication
       summary: Exchange a refresh token for a new token pair
-      description: Refresh tokens are single-use; a successful request invalidates the submitted token.
+      description: Refresh tokens are single-use; a successful request invalidates the
+        submitted token.
       security:
-      - refreshCookieAuth: []
+        - refreshCookieAuth: []
       responses:
-        '200':
+        "200":
           description: Session cookies rotated
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AuthResponse'
-        '401':
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
           description: Refresh token is invalid, expired, or already used
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
   /auth/logout:
     post:
       tags:
-      - Authentication
+        - Authentication
       summary: Revoke a refresh token
       security:
-      - refreshCookieAuth: []
+        - refreshCookieAuth: []
       responses:
-        '204':
+        "204":
           description: Session ended
   /auth/me:
     get:
       tags:
-      - Authentication
+        - Authentication
       summary: Get the signed-in user
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       responses:
-        '200':
+        "200":
           description: Current user
           content:
             application/json:
@@ -1005,42 +901,42 @@ paths:
                 type: object
                 properties:
                   user:
-                    $ref: '#/components/schemas/User'
+                    $ref: "#/components/schemas/User"
                 required:
-                - user
-        '401':
+                  - user
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
   /incidents:
     get:
       tags:
-      - Incidents
+        - Incidents
       summary: List incidents
       description: Available to all authenticated users (Admin, Operator, and Field).
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       parameters:
-      - name: status
-        in: query
-        required: false
-        schema:
-          type: string
-          enum: *id001
-      - name: priority
-        in: query
-        required: false
-        schema:
-          type: string
-          enum:
-          - critical
-          - high
-          - medium
-          - low
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: *id001
+        - name: priority
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - critical
+              - high
+              - medium
+              - low
       responses:
-        '200':
+        "200":
           description: Incident list
           content:
             application/json:
@@ -1050,37 +946,38 @@ paths:
                   incidents:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Incident'
+                      $ref: "#/components/schemas/Incident"
                 required:
-                - incidents
-        '400':
+                  - incidents
+        "400":
           description: Invalid filter
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
-        '401':
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
     post:
       tags:
-      - Incidents
+        - Incidents
       summary: Create a new incident
-      description: Only Admin and Operator users can create incidents. If status is omitted, it defaults
-        to reported. The reporting time is generated by the server.
+      description: Only Admin and Operator users can create incidents. If status is
+        omitted, it defaults to reported. The reporting time is generated by the
+        server.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateIncidentRequest'
+              $ref: "#/components/schemas/CreateIncidentRequest"
       responses:
-        '201':
+        "201":
           description: Incident created successfully
           content:
             application/json:
@@ -1088,44 +985,44 @@ paths:
                 type: object
                 properties:
                   incident:
-                    $ref: '#/components/schemas/Incident'
+                    $ref: "#/components/schemas/Incident"
                 required:
-                - incident
-        '400':
+                  - incident
+        "400":
           description: Invalid incident details
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
-        '401':
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
           description: User role does not have permission to create incidents
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
   /incidents/{id}:
     get:
       tags:
-      - Incidents
+        - Incidents
       summary: Get an incident by ID
       description: Available to all authenticated users (Admin, Operator, and Field).
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
       responses:
-        '200':
+        "200":
           description: Incident details
           content:
             application/json:
@@ -1133,43 +1030,44 @@ paths:
                 type: object
                 properties:
                   incident:
-                    $ref: '#/components/schemas/Incident'
+                    $ref: "#/components/schemas/Incident"
                 required:
-                - incident
-        '401':
+                  - incident
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Incident not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
     patch:
       tags:
-      - Incidents
+        - Incidents
       summary: Update an existing incident
-      description: Only Admin and Operator users can update incidents. At least one field must be provided.
+      description: Only Admin and Operator users can update incidents. At least one
+        field must be provided.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/UpdateIncidentRequest'
+              $ref: "#/components/schemas/UpdateIncidentRequest"
       responses:
-        '200':
+        "200":
           description: Incident updated successfully
           content:
             application/json:
@@ -1177,88 +1075,88 @@ paths:
                 type: object
                 properties:
                   incident:
-                    $ref: '#/components/schemas/Incident'
+                    $ref: "#/components/schemas/Incident"
                 required:
-                - incident
-        '400':
+                  - incident
+        "400":
           description: Invalid update details
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
-        '401':
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
           description: User role does not have permission to update incidents
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Incident not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
     delete:
       tags:
-      - Incidents
+        - Incidents
       summary: Delete an incident
       description: Only Admin users can delete incidents.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
       responses:
-        '204':
+        "204":
           description: Incident deleted successfully
-        '401':
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
           description: Only Admin users can delete incidents
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Incident not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
   /shelters:
     get:
       tags:
-      - Shelters
+        - Shelters
       summary: List shelters
       description: Available to all authenticated users. Supports optional status filtering.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       parameters:
-      - name: status
-        in: query
-        schema:
-          type: string
-          enum:
-          - open
-          - almost full
-          - full
-          - closed
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - open
+              - almost full
+              - full
+              - closed
       responses:
-        '200':
+        "200":
           description: Shelter list
           content:
             application/json:
@@ -1268,36 +1166,36 @@ paths:
                   shelters:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Shelter'
+                      $ref: "#/components/schemas/Shelter"
                 required:
-                - shelters
-        '400':
+                  - shelters
+        "400":
           description: Invalid status filter
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
-        '401':
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
     post:
       tags:
-      - Shelters
+        - Shelters
       summary: Create a shelter
       description: Only Admin and Operator users can create shelters.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateShelterRequest'
+              $ref: "#/components/schemas/CreateShelterRequest"
       responses:
-        '201':
+        "201":
           description: Shelter created successfully
           content:
             application/json:
@@ -1305,44 +1203,44 @@ paths:
                 type: object
                 properties:
                   shelter:
-                    $ref: '#/components/schemas/Shelter'
+                    $ref: "#/components/schemas/Shelter"
                 required:
-                - shelter
-        '400':
+                  - shelter
+        "400":
           description: Invalid shelter details
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
-        '401':
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
           description: Only Admin and Operator users can create shelters
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
   /shelters/{id}:
     get:
       tags:
-      - Shelters
+        - Shelters
       summary: Get a shelter by ID
       description: Available to all authenticated users.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
       responses:
-        '200':
+        "200":
           description: Shelter details
           content:
             application/json:
@@ -1350,43 +1248,43 @@ paths:
                 type: object
                 properties:
                   shelter:
-                    $ref: '#/components/schemas/Shelter'
+                    $ref: "#/components/schemas/Shelter"
                 required:
-                - shelter
-        '401':
+                  - shelter
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Shelter not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
     patch:
       tags:
-      - Shelters
+        - Shelters
       summary: Update a shelter
       description: Only Admin and Operator users can update shelters.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/UpdateShelterRequest'
+              $ref: "#/components/schemas/UpdateShelterRequest"
       responses:
-        '200':
+        "200":
           description: Shelter updated successfully
           content:
             application/json:
@@ -1394,43 +1292,43 @@ paths:
                 type: object
                 properties:
                   shelter:
-                    $ref: '#/components/schemas/Shelter'
+                    $ref: "#/components/schemas/Shelter"
                 required:
-                - shelter
-        '400':
+                  - shelter
+        "400":
           description: Invalid update details
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
-        '401':
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
           description: Only Admin and Operator users can update shelters
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Shelter not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
   /resources:
     get:
       tags:
-      - Resources
+        - Resources
       summary: List all resources
       description: Available to all authenticated users.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       responses:
-        '200':
+        "200":
           description: Resource list
           content:
             application/json:
@@ -1440,30 +1338,30 @@ paths:
                   resources:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Resource'
+                      $ref: "#/components/schemas/Resource"
                 required:
-                - resources
-        '401':
+                  - resources
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
     post:
       tags:
-      - Resources
+        - Resources
       summary: Create a resource
       description: Only Admin and Operator users can create resources.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateResourceRequest'
+              $ref: "#/components/schemas/CreateResourceRequest"
       responses:
-        '201':
+        "201":
           description: Resource created successfully
           content:
             application/json:
@@ -1471,50 +1369,50 @@ paths:
                 type: object
                 properties:
                   resource:
-                    $ref: '#/components/schemas/Resource'
+                    $ref: "#/components/schemas/Resource"
                 required:
-                - resource
-        '400':
+                  - resource
+        "400":
           description: Invalid resource details
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
-        '401':
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
           description: Only Admin and Operator users can create resources
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '409':
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
           description: A resource with this name already exists
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
   /resources/{id}:
     get:
       tags:
-      - Resources
+        - Resources
       summary: Get a resource by ID
       description: Available to all authenticated users.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
       responses:
-        '200':
+        "200":
           description: Resource details
           content:
             application/json:
@@ -1522,43 +1420,43 @@ paths:
                 type: object
                 properties:
                   resource:
-                    $ref: '#/components/schemas/Resource'
+                    $ref: "#/components/schemas/Resource"
                 required:
-                - resource
-        '401':
+                  - resource
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Resource not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
     patch:
       tags:
-      - Resources
+        - Resources
       summary: Update a resource
       description: Only Admin and Operator users can update resources.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/UpdateResourceRequest'
+              $ref: "#/components/schemas/UpdateResourceRequest"
       responses:
-        '200':
+        "200":
           description: Resource updated successfully
           content:
             application/json:
@@ -1566,90 +1464,90 @@ paths:
                 type: object
                 properties:
                   resource:
-                    $ref: '#/components/schemas/Resource'
+                    $ref: "#/components/schemas/Resource"
                 required:
-                - resource
-        '400':
+                  - resource
+        "400":
           description: Invalid update details
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
-        '401':
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
           description: Only Admin and Operator users can update resources
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Resource not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '409':
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
           description: Resource name already exists
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
     delete:
       tags:
-      - Resources
+        - Resources
       summary: Delete a resource
       description: Only Admin users can delete resources.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
       responses:
-        '204':
+        "204":
           description: Resource deleted successfully
-        '401':
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
           description: Only Admin users can delete resources
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Resource not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '409':
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
           description: Resource is being used by inventory or other records
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
   /depots:
     get:
       tags:
-      - Depots
+        - Depots
       summary: Get all depots
       description: Available to all authenticated users.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       responses:
-        '200':
+        "200":
           description: Depot list
           content:
             application/json:
@@ -1659,30 +1557,30 @@ paths:
                   depots:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Depot'
+                      $ref: "#/components/schemas/Depot"
                 required:
-                - depots
-        '401':
+                  - depots
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
     post:
       tags:
-      - Depots
+        - Depots
       summary: Create a depot
       description: Only Admin and Operator users can create depots.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateDepotRequest'
+              $ref: "#/components/schemas/CreateDepotRequest"
       responses:
-        '201':
+        "201":
           description: Depot created successfully
           content:
             application/json:
@@ -1690,50 +1588,50 @@ paths:
                 type: object
                 properties:
                   depot:
-                    $ref: '#/components/schemas/Depot'
+                    $ref: "#/components/schemas/Depot"
                 required:
-                - depot
-        '400':
+                  - depot
+        "400":
           description: Invalid depot details
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
-        '401':
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
           description: Insufficient permissions
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '409':
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
           description: Depot already exists at this location
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
   /depots/{id}:
     get:
       tags:
-      - Depots
+        - Depots
       summary: Get a depot by ID
       description: Available to all authenticated users.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
       responses:
-        '200':
+        "200":
           description: Depot details
           content:
             application/json:
@@ -1741,43 +1639,43 @@ paths:
                 type: object
                 properties:
                   depot:
-                    $ref: '#/components/schemas/Depot'
+                    $ref: "#/components/schemas/Depot"
                 required:
-                - depot
-        '401':
+                  - depot
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Depot not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
     patch:
       tags:
-      - Depots
+        - Depots
       summary: Update a depot
       description: Only Admin and Operator users can update depots.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/UpdateDepotRequest'
+              $ref: "#/components/schemas/UpdateDepotRequest"
       responses:
-        '200':
+        "200":
           description: Depot updated successfully
           content:
             application/json:
@@ -1785,103 +1683,104 @@ paths:
                 type: object
                 properties:
                   depot:
-                    $ref: '#/components/schemas/Depot'
+                    $ref: "#/components/schemas/Depot"
                 required:
-                - depot
-        '400':
+                  - depot
+        "400":
           description: Invalid update details
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
-        '401':
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
           description: Insufficient permissions
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Depot not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '409':
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
           description: Another depot already exists at this location
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
     delete:
       tags:
-      - Depots
+        - Depots
       summary: Delete a depot
       description: Only Admin users can delete depots.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
       responses:
-        '204':
+        "204":
           description: Depot deleted successfully
-        '401':
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
           description: Insufficient permissions
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Depot not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '409':
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
           description: Depot is being used by inventory or stock movements
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
   /inventory:
     get:
       tags:
-      - Inventory
+        - Inventory
       summary: List inventory records
-      description: Available to all authenticated users. Supports optional resourceId and depotId filters.
+      description: Available to all authenticated users. Supports optional resourceId
+        and depotId filters.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       parameters:
-      - name: resourceId
-        in: query
-        required: false
-        schema:
-          type: string
-          format: uuid
-      - name: depotId
-        in: query
-        required: false
-        schema:
-          type: string
-          format: uuid
+        - name: resourceId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: depotId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
       responses:
-        '200':
+        "200":
           description: Inventory list
           content:
             application/json:
@@ -1891,36 +1790,36 @@ paths:
                   inventory:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Inventory'
+                      $ref: "#/components/schemas/Inventory"
                 required:
-                - inventory
-        '400':
+                  - inventory
+        "400":
           description: Invalid inventory filter
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
-        '401':
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
     post:
       tags:
-      - Inventory
+        - Inventory
       summary: Create an inventory record
       description: Only Admin and Operator users can create inventory records.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateInventoryRequest'
+              $ref: "#/components/schemas/CreateInventoryRequest"
       responses:
-        '201':
+        "201":
           description: Inventory record created successfully
           content:
             application/json:
@@ -1928,56 +1827,56 @@ paths:
                 type: object
                 properties:
                   inventory:
-                    $ref: '#/components/schemas/Inventory'
+                    $ref: "#/components/schemas/Inventory"
                 required:
-                - inventory
-        '400':
+                  - inventory
+        "400":
           description: Invalid inventory details
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
-        '401':
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
           description: Insufficient permissions
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Resource or depot not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '409':
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
           description: Inventory record already exists for this resource and depot
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
   /inventory/{id}:
     get:
       tags:
-      - Inventory
+        - Inventory
       summary: Get an inventory record by ID
       description: Available to all authenticated users.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
       responses:
-        '200':
+        "200":
           description: Inventory record details
           content:
             application/json:
@@ -1985,43 +1884,43 @@ paths:
                 type: object
                 properties:
                   inventory:
-                    $ref: '#/components/schemas/Inventory'
+                    $ref: "#/components/schemas/Inventory"
                 required:
-                - inventory
-        '401':
+                  - inventory
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Inventory record not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
     patch:
       tags:
-      - Inventory
+        - Inventory
       summary: Update inventory quantity
       description: Only Admin and Operator users can update inventory quantities.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/UpdateInventoryRequest'
+              $ref: "#/components/schemas/UpdateInventoryRequest"
       responses:
-        '200':
+        "200":
           description: Inventory record updated successfully
           content:
             application/json:
@@ -2029,44 +1928,44 @@ paths:
                 type: object
                 properties:
                   inventory:
-                    $ref: '#/components/schemas/Inventory'
+                    $ref: "#/components/schemas/Inventory"
                 required:
-                - inventory
-        '400':
+                  - inventory
+        "400":
           description: Invalid inventory update
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
-        '401':
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
           description: Insufficient permissions
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Inventory record not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
   /resource-requests:
     get:
       tags:
-      - Resource Requests
+        - Resource Requests
       summary: List resource requests
-      description: Field users can view only their own requests. Operator and Admin users can view all
-        requests.
+      description: Field users can view only their own requests. Operator and Admin
+        users can view all requests.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       responses:
-        '200':
+        "200":
           description: Resource request list
           content:
             application/json:
@@ -2076,31 +1975,31 @@ paths:
                   requests:
                     type: array
                     items:
-                      $ref: '#/components/schemas/ResourceRequest'
+                      $ref: "#/components/schemas/ResourceRequest"
                 required:
-                - requests
-        '401':
+                  - requests
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
     post:
       tags:
-      - Resource Requests
+        - Resource Requests
       summary: Submit a resource request
-      description: Any authenticated user can submit a request. The requesting user is taken from the
-        access token.
+      description: Any authenticated user can submit a request. The requesting user is
+        taken from the access token.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/SubmitResourceRequest'
+              $ref: "#/components/schemas/SubmitResourceRequest"
       responses:
-        '201':
+        "201":
           description: Resource request created successfully
           content:
             application/json:
@@ -2110,46 +2009,46 @@ paths:
                   message:
                     type: string
                   request:
-                    $ref: '#/components/schemas/ResourceRequest'
+                    $ref: "#/components/schemas/ResourceRequest"
                 required:
-                - message
-                - request
-        '400':
+                  - message
+                  - request
+        "400":
           description: Invalid request details or duplicate resource items
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
-        '401':
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: One or more resources were not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
   /resource-requests/{id}:
     get:
       tags:
-      - Resource Requests
+        - Resource Requests
       summary: Get a resource request by ID
-      description: Field users can view only their own requests. Operator and Admin users can view any
-        request.
+      description: Field users can view only their own requests. Operator and Admin
+        users can view any request.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
       responses:
-        '200':
+        "200":
           description: Resource request details
           content:
             application/json:
@@ -2157,44 +2056,44 @@ paths:
                 type: object
                 properties:
                   request:
-                    $ref: '#/components/schemas/ResourceRequest'
+                    $ref: "#/components/schemas/ResourceRequest"
                 required:
-                - request
-        '401':
+                  - request
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
           description: Field users can access only their own requests
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Resource request not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
   /resource-requests/{id}/cancel:
     patch:
       tags:
-      - Resource Requests
+        - Resource Requests
       summary: Cancel own resource request
       description: A user can cancel only their own request while its status is pending.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
       responses:
-        '200':
+        "200":
           description: Resource request cancelled successfully
           content:
             application/json:
@@ -2204,58 +2103,58 @@ paths:
                   message:
                     type: string
                   request:
-                    $ref: '#/components/schemas/ResourceRequest'
+                    $ref: "#/components/schemas/ResourceRequest"
                 required:
-                - message
-                - request
-        '400':
+                  - message
+                  - request
+        "400":
           description: Only pending requests can be cancelled
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '401':
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
           description: Users can cancel only their own requests
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Resource request not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
   /resource-requests/{id}/status:
     patch:
       tags:
-      - Resource Requests
+        - Resource Requests
       summary: Update resource request status
-      description: Only Operator and Admin users can approve, reject, or cancel a request. Fulfillment
-        is handled through stock movement operations.
+      description: Only Operator and Admin users can approve, reject, or cancel a
+        request. Fulfillment is handled through stock movement operations.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/UpdateResourceRequestStatus'
+              $ref: "#/components/schemas/UpdateResourceRequestStatus"
       responses:
-        '200':
+        "200":
           description: Resource request status updated successfully
           content:
             application/json:
@@ -2265,74 +2164,73 @@ paths:
                   message:
                     type: string
                   request:
-                    $ref: '#/components/schemas/ResourceRequest'
+                    $ref: "#/components/schemas/ResourceRequest"
                 required:
-                - message
-                - request
-        '400':
+                  - message
+                  - request
+        "400":
           description: Invalid status or unsupported status transition
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
-        '401':
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
           description: Only Operator and Admin users can update request status
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Resource request not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
   /stock-movements:
     get:
       tags:
-      - Stock Movements
+        - Stock Movements
       summary: List all stock movements
       description: Available to all authenticated users.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       responses:
-        '200':
+        "200":
           description: Stock movement list
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/StockMovement'
-        '401':
+                  $ref: "#/components/schemas/StockMovement"
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
     post:
       tags:
-      - Stock Movements
+        - Stock Movements
       summary: Create a stock movement
-      description: 'Only Operator and Admin users can record stock movements. Inventory quantities are
-        updated in the same database transaction as the movement record. A movement that would reduce
-        stock below zero is rejected.
-
-        '
+      description: >
+        Only Operator and Admin users can record stock movements. Inventory
+        quantities are updated in the same database transaction as the movement
+        record. A movement that would reduce stock below zero is rejected.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateStockMovementRequest'
+              $ref: "#/components/schemas/CreateStockMovementRequest"
             examples:
               received:
                 summary: Receive stock into a depot
@@ -2368,333 +2266,68 @@ paths:
                   toDepotId: 00000000-0000-4000-8000-000000000002
                   notes: Stock count correction
       responses:
-        '201':
+        "201":
           description: Stock movement created successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/StockMovement'
-        '400':
+                $ref: "#/components/schemas/StockMovement"
+        "400":
           description: Invalid movement details or insufficient stock
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
-        '401':
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
           description: Only Operator and Admin users can create stock movements
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Resource, depot, or inventory record not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
   /stock-movements/{id}:
     get:
       tags:
-      - Stock Movements
+        - Stock Movements
       summary: Get a stock movement by ID
       description: Available to all authenticated users.
       security:
-      - accessCookieAuth: []
+        - accessCookieAuth: []
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
       responses:
-        '200':
+        "200":
           description: Stock movement details
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/StockMovement'
-        '401':
+                $ref: "#/components/schemas/StockMovement"
+        "401":
           description: Missing or invalid access token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Stock movement not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-  /notices:
-    get:
-      tags: [Notices]
-      summary: List notices
-      description: Operators and admins can filter all notices. Field users see approved notices only.
-      security:
-      - accessCookieAuth: []
-      parameters:
-      - name: status
-        in: query
-        schema:
-          type: string
-          enum: [draft, pending, approved, rejected]
-      - name: hazard
-        in: query
-        schema:
-          type: string
-      responses:
-        '200':
-          description: Notices
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  notices:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Notice'
-                required: [notices]
-        '401':
-          description: Missing or invalid access token
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-    post:
-      tags: [Notices]
-      summary: Save a notice draft
-      description: Operators and admins can create notice drafts.
-      security:
-      - accessCookieAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateNoticeRequest'
-      responses:
-        '201':
-          description: Draft saved
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-                  notice:
-                    $ref: '#/components/schemas/Notice'
-                required: [message, notice]
-        '400':
-          description: Invalid notice
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
-        '401':
-          description: Missing or invalid access token
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Operator or Admin role required
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /notices/{id}:
-    get:
-      tags: [Notices]
-      summary: Get a notice
-      security:
-      - accessCookieAuth: []
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      responses:
-        '200':
-          description: Notice details
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  notice:
-                    $ref: '#/components/schemas/Notice'
-                required: [notice]
-        '401':
-          description: Missing or invalid access token
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Notice not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-    patch:
-      tags: [Notices]
-      summary: Update a draft notice
-      description: Translations sent here are added to the saved ones. Languages left out stay as they are.
-      security:
-      - accessCookieAuth: []
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpdateNoticeRequest'
-      responses:
-        '200':
-          description: Draft updated
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-                  notice:
-                    $ref: '#/components/schemas/Notice'
-                required: [message, notice]
-        '400':
-          description: Invalid update or notice is not editable
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ValidationErrorResponse'
-        '403':
-          description: Only the creator or an admin can edit this notice
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Notice not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /notices/{id}/submit:
-    post:
-      tags: [Notices]
-      summary: Submit a notice for approval
-      description: The notice needs en, si and ta translations before it can be submitted.
-      security:
-      - accessCookieAuth: []
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      responses:
-        '200':
-          description: Notice submitted
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-                  notice:
-                    $ref: '#/components/schemas/Notice'
-                required: [message, notice]
-        '400':
-          description: Notice cannot be submitted in its current state or a translation is missing
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Only the creator or an admin can submit this notice
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Notice not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /notices/{id}/review:
-    post:
-      tags: [Notices]
-      summary: Approve or reject a pending notice
-      description: Admin only. Approved notices become visible to field users.
-      security:
-      - accessCookieAuth: []
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                status:
-                  type: string
-                  enum: [approved, rejected]
-              required: [status]
-      responses:
-        '200':
-          description: Notice reviewed
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-                  notice:
-                    $ref: '#/components/schemas/Notice'
-                required: [message, notice]
-        '400':
-          description: Notice is not pending approval
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Admin role required
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Notice not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+

@@ -36,8 +36,21 @@ test('wrong password and unknown email get the same 401', async () => {
   assert.deepEqual(await a.json(), await b.json());
 });
 
+
 test('registration starts a cookie-authenticated session without returning tokens', async () => {
   const email = `cookie-${Date.now()}@dpercp.test`;
+
+  const area = await prisma.area.create({
+    data: {
+      name: `Registration Test Area ${Date.now()}`,
+    },
+  });
+
+  const skill = await prisma.skill.create({
+    data: {
+      name: `Registration Test Skill ${Date.now()}`,
+    },
+  });
 
   try {
     const res = await api.request('/auth/register', {
@@ -45,8 +58,11 @@ test('registration starts a cookie-authenticated session without returning token
         name: 'Cookie Test User',
         email,
         password: 'ChangeMe123!',
+        areaId: area.id,
+        skillIds: [skill.id],
       },
     });
+
     const body = await res.json();
 
     assert.equal(res.status, 201);
@@ -55,11 +71,18 @@ test('registration starts a cookie-authenticated session without returning token
     assert.equal(body.refreshToken, undefined);
 
     const cookies = api.cookieHeader(res);
+
     assert.ok(cookies.includes(`${ACCESS_COOKIE}=`));
     assert.ok(cookies.includes(`${REFRESH_COOKIE}=`));
-    assert.equal((await api.request('/auth/me', { cookies })).status, 200);
+
+    assert.equal(
+      (await api.request('/auth/me', { cookies })).status,
+      200
+    );
   } finally {
     await prisma.user.deleteMany({ where: { email } });
+    await prisma.skill.delete({ where: { id: skill.id } });
+    await prisma.area.delete({ where: { id: area.id } });
   }
 });
 

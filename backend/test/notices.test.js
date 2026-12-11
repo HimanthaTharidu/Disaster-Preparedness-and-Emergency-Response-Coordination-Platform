@@ -38,7 +38,7 @@ before(async () => {
 
 after(async () => {
   await prisma.notice.deleteMany({ where: { id: { in: created } } });
-  api.close();
+  await api.close();
 });
 
 test('a draft can be saved in one language but not in none or an unknown one', async () => {

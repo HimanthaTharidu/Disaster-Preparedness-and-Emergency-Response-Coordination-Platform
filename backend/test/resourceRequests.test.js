@@ -41,7 +41,7 @@ after(async () => {
     where: { items: { some: { resourceId: resource.id } } },
   });
   await prisma.resource.delete({ where: { id: resource.id } });
-  api.close();
+  await api.close();
 });
 
 test('a field user lists only their own resource requests', async () => {
