@@ -16,6 +16,7 @@ import { parse } from 'yaml';
 import swaggerUi from 'swagger-ui-express';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 import noticesRoute from './routes/notices.route.js';
+import newsReviewRoute from './routes/news-review.route.js';
 const app = express();
 
 app.use(cors({
@@ -47,6 +48,7 @@ app.use('/inventory', inventoryRoute);
 app.use('/resource-requests', resourceRequestsRoute);
 app.use('/stock-movements', stockMovementsRoute);
 app.use('/notices', noticesRoute);
+app.use('/news-review', newsReviewRoute);
 
 app.use(notFound);
 app.use(errorHandler);
