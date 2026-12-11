@@ -144,9 +144,9 @@ GitHub Actions runs both suites and the frontend build on every pull request and
 Working:
 
 - Backend: registration, login, token refresh and logout, role checks, incident list and detail, shelter list, all backed by PostgreSQL through Prisma.
-- Frontend: login and registration pages (English only for now; Sinhala and Tamil are planned), a route guard, the Overview dashboard, the Incidents list and detail pages, and the Shelters page with a map. These read from the API.
+- Frontend: login and registration pages (English only for now; Sinhala and Tamil are planned), a route guard, the Overview dashboard, the Incidents list and detail pages, the Shelters page with a map, and the Notices page (drafts in three languages, submit, approve and reject). These read from the API.
 
-Not built yet (placeholder pages only): Tasks, Resources, Volunteers and teams, Notices, News review, Analytics, Users and roles, Hazard types.
+Not built yet (placeholder pages only): Tasks, Resources, Volunteers and teams, News review, Analytics, Users and roles, Hazard types.
 
 Not started: the mobile app, shared Zod package, and PostGIS queries. The Prisma models store coordinates as plain `lat` and `lng` floats. There are no endpoints for creating or updating incidents or shelters.
 

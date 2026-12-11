@@ -66,6 +66,7 @@ export default function App() {
                 <Route path="/resources" element={<Resources />} />
                 <Route path="/volunteers" element={<Volunteers />} />
                 <Route path="/notices" element={<Notices />} />
+                <Route path="/notices/:id" element={<Notices />} />
                 <Route path="/news-review" element={<NewsReview />} />
                 <Route path="/analytics" element={<Analytics />} />
                 <Route path="/users" element={<UsersPage />} />
