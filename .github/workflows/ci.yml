@@ -75,3 +75,19 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+
+  docker:
+    name: Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: cp .env.example .env
+      - run: docker compose up -d --build --wait
+      - name: Open a page and the API through the web container
+        run: curl -fsS http://localhost:8080/notices http://localhost:8080/api/health
+      - if: failure()
+        run: docker compose logs
