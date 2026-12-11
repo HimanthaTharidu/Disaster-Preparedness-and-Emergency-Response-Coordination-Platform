@@ -36,6 +36,13 @@ export async function startServer() {
     request,
     cookieHeader,
     cookieValue,
-    close: () => server.close(),
+    close: () =>
+  new Promise((resolve, reject) => {
+    server.close((error) => {
+      if (error) reject(error);
+      else resolve();
+    });
+    server.closeAllConnections();
+  }),
   };
 }

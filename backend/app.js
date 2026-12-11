@@ -11,16 +11,11 @@ import depotsRoute from './routes/depots.route.js';
 import inventoryRoute from './routes/inventory.route.js';
 import resourceRequestsRoute from './routes/resource-requests.route.js';
 import stockMovementsRoute from './routes/stock-movements.route.js';
-import areasRoute from './routes/areas.route.js';
-import skillsRoute from './routes/skills.route.js';
-import volunteersRoute from './routes/volunteers.route.js';
-import teamsRoute from './routes/teams.route.js';
-import taskRoute from './routes/task.route.js';
-import { notFound, errorHandler } from './middleware/errorHandler.js';
-import swaggerUi from 'swagger-ui-express';
-import { parse } from 'yaml';
 import { readFileSync } from 'node:fs';
-
+import { parse } from 'yaml';
+import swaggerUi from 'swagger-ui-express';
+import { notFound, errorHandler } from './middleware/errorHandler.js';
+import noticesRoute from './routes/notices.route.js';
 const app = express();
 
 app.use(cors({
@@ -51,12 +46,7 @@ app.use('/depots', depotsRoute);
 app.use('/inventory', inventoryRoute);
 app.use('/resource-requests', resourceRequestsRoute);
 app.use('/stock-movements', stockMovementsRoute);
-
-app.use('/areas', areasRoute);
-app.use('/skills', skillsRoute);
-app.use('/volunteers', volunteersRoute);
-app.use('/teams', teamsRoute);
-app.use('/tasks', taskRoute);
+app.use('/notices', noticesRoute);
 
 app.use(notFound);
 app.use(errorHandler);

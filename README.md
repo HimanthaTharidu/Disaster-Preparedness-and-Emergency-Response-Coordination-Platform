@@ -113,7 +113,7 @@ The password is in `backend/data/users.json`. These are development accounts onl
 | `POST /auth/refresh` | session cookie | rotates the access and refresh cookies |
 | `POST /auth/logout` | session cookie | revokes the refresh cookie and clears both cookies (204) |
 | `GET /auth/me` | signed in | current user |
-| `GET /incidents` | operator, admin | list, newest first, filter with `?status=` (`new`, `verified`, `assigned`, `resolved`) and `?priority=` (`critical`, `high`, `medium`, `low`) |
+| `GET /incidents` | operator, admin | list, newest first, filter with `?status=` (`reported`, `verified`, `assigned`, `resolved`) and `?priority=` (`critical`, `high`, `medium`, `low`) |
 | `GET /incidents/:id` | operator, admin | one incident |
 | `GET /shelters` | signed in | shelters with capacity and occupancy |
 

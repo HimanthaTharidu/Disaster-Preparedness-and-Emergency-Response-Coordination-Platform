@@ -21,7 +21,6 @@ const priorityStyles = {
 };
 
 const statusStyles = {
-  new: "bg-slate-100 text-slate-700",
   reported: "bg-slate-100 text-slate-700",
   verified: "bg-blue-100 text-blue-700",
   assigned: "bg-amber-100 text-amber-700",
@@ -30,10 +29,6 @@ const statusStyles = {
 
 function displayStatus(status) {
   const value = String(status || "").toLowerCase();
-
-  if (value === "new" || value === "reported") {
-    return "Reported";
-  }
 
   return value
     ? value.charAt(0).toUpperCase() + value.slice(1)

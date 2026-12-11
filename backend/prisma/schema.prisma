@@ -66,6 +66,13 @@ enum StockMovementType {
   adjustment
 }
 
+enum NoticeStatus {
+  draft
+  pending
+  approved
+  rejected
+}
+
 model User {
   id            String         @id @default(uuid()) @db.Uuid
   name          String
@@ -81,6 +88,8 @@ model User {
   createdTasks    Task[]            @relation("TaskCreator")
   resourceRequests ResourceRequest[] @relation("RequestedBy")
   stockMovements   StockMovement[]   @relation("PerformedBy")
+  createdNotices   Notice[]          @relation("NoticeCreatedBy")
+  approvedNotices  Notice[]          @relation("NoticeApprovedBy")
 }
 
 model Incident {
@@ -331,4 +340,25 @@ model StockMovement {
   @@index([movedAt])
   @@index([fromDepotId])
   @@index([toDepotId])
+}
+
+model Notice {
+  id          String       @id @default(uuid()) @db.Uuid
+  hazard      String
+  severity    String
+  areas       String[]
+  translations Json
+  status      NoticeStatus @default(draft)
+  createdById String       @db.Uuid
+  approvedById String?     @db.Uuid
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  submittedAt DateTime?
+  approvedAt  DateTime?
+
+  createdBy  User  @relation("NoticeCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  approvedBy User? @relation("NoticeApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([hazard])
 }

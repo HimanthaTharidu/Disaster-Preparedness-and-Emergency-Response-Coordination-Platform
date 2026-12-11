@@ -1,30 +1,39 @@
-import { fetchAuthenticated } from "./auth.js";
+import axios from "axios";
+import { requestAuthenticated } from "./auth.js";
 
-async function request(path) {
-  const response = await fetchAuthenticated(path, {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
+async function request(path, options = { method: "GET" }) {
+  try {
+    const response = await requestAuthenticated(path, options);
+    return response.data;
+  } catch (error) {
+    if (!axios.isAxiosError(error)) {
+      throw error;
+    }
 
-  if (!response.ok) {
-    if (response.status === 401) {
+    const status = error.response?.status;
+
+    if (status === 400) {
+      throw new Error("Some details are not valid. Check the form and try again.");
+    }
+
+    if (status === 401) {
       throw new Error("Your session is invalid or expired. Please log in again.");
     }
 
-    if (response.status === 403) {
-      throw new Error("You do not have permission to view incidents.");
+    if (status === 403) {
+      throw new Error("You do not have permission to view or add incidents.");
     }
 
-    if (response.status === 404) {
+    if (status === 404) {
       throw new Error("Incident not found.");
     }
 
-    throw new Error(`Request failed (${response.status}).`);
-  }
+    if (status) {
+      throw new Error(`Request failed (${status}).`);
+    }
 
-  return response.json();
+    throw new Error("Unable to connect. Please try again.");
+  }
 }
 
 export async function getIncidents(filters = {}) {
@@ -42,6 +51,15 @@ export async function getIncidents(filters = {}) {
   const data = await request(`/incidents${query ? `?${query}` : ""}`);
 
   return Array.isArray(data.incidents) ? data.incidents : [];
+}
+
+export async function createIncident(incident) {
+  const data = await request("/incidents", {
+    method: "POST",
+    data: incident,
+  });
+
+  return data.incident;
 }
 
 export async function getIncident(id) {
