@@ -129,7 +129,15 @@ npm test
 
 This runs `node --test` with `.env.test`, which only sets `JWT_SECRET`. The suites that log in or read incidents and shelters (`login`, `authFlow`, `authMiddleware`, `refresh`, `incidents`, `mockData`) go through Prisma, so they need `DATABASE_URL` in `backend/.env` pointing at a migrated and seeded database. `health` and `password` run without one.
 
-The frontend has no automated tests. `frontend/TESTING.md` is a note from the first preview version.
+Frontend, from `frontend/`:
+
+```bash
+npm test
+```
+
+This runs Vitest. The suites cover the session refresh in `src/api/auth.js` and the New incident form, with the API mocked, so they need no backend. `frontend/TESTING.md` is a note from the first preview version.
+
+GitHub Actions runs both suites and the frontend build on every pull request and on every push to `dev` and `main`. The workflow is in `.github/workflows/ci.yml`. It starts an empty PostgreSQL database, applies the migrations and loads the seed data before the backend tests.
 
 ## Current status
 
