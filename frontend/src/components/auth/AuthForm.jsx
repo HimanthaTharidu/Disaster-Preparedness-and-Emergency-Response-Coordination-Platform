@@ -290,17 +290,7 @@ async function submit(event)
 
         setVisible(false);
 
-        if (isRegister)
-        {
-            setNotice({
-                error: false,
-                message: 'Account created successfully. You can now sign in.'
-            });
-        }
-        else
-        {
-            navigate('/', { replace: true });
-        }
+        navigate('/', { replace: true });
     }
     catch (error)
     {

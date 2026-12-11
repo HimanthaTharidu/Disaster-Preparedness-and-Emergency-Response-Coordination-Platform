@@ -1,4 +1,3 @@
-
 import { z } from 'zod';
 import * as incidents from '../repositories/incidents.repository.js';
 import { HttpError } from '../utils/httpError.js';
@@ -19,4 +18,18 @@ export async function getIncident(id) {
   }
 
   return incident;
+}
+
+export async function createIncident(data) {
+  return incidents.create(data);
+}
+
+export async function updateIncident(id, data) {
+  await getIncident(id);
+  return incidents.update(id, data);
+}
+
+export async function deleteIncident(id) {
+  await getIncident(id);
+  await incidents.remove(id);
 }
