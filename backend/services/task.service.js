@@ -1,7 +1,7 @@
 
 import * as taskRepository from '../repositories/task.repository.js';
 import { prisma } from '../db/prisma.js';
-import { HttpError } from '../utils/HttpError.js';
+import { HttpError } from '../utils/httpError.js';
 
 export async function createTask(data, userId) {
   const area = await prisma.area.findUnique({
