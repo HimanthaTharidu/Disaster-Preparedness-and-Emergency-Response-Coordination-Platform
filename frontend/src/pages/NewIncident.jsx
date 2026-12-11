@@ -3,56 +3,11 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 
 import { createIncident } from "../api/incidents.js";
+import Field from "../components/Field.jsx";
 import LocationPicker from "../components/LocationPicker.jsx";
-
-// shortcut: fixed list. Load it from the API once the Hazard types page is built
-const hazards = [
-  "flood",
-  "landslide",
-  "cyclone",
-  "tsunami",
-  "drought",
-  "lightning",
-  "fire",
-  "other",
-];
+import { capitalize, hazards } from "../utils/hazards.js";
 
 const priorities = ["critical", "high", "medium", "low"];
-
-const capitalize = (value) => value.charAt(0).toUpperCase() + value.slice(1);
-
-const controlStyles =
-  "block min-h-12 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 " +
-  "text-base text-slate-800 placeholder:text-slate-500 outline-none transition " +
-  "focus:border-[#293d64] focus:ring-2 focus:ring-[#293d64]/20";
-
-function Field({ label, name, hint, as: Control = "input", ...props }) {
-  return (
-    <div>
-      <label
-        htmlFor={name}
-        className="mb-1.5 block text-sm font-medium text-slate-700"
-      >
-        {label}
-      </label>
-
-      <Control
-        id={name}
-        name={name}
-        required
-        aria-describedby={hint ? `${name}-hint` : undefined}
-        className={controlStyles}
-        {...props}
-      />
-
-      {hint && (
-        <p id={`${name}-hint`} className="mt-1.5 text-sm text-slate-500">
-          {hint}
-        </p>
-      )}
-    </div>
-  );
-}
 
 // Text that is only spaces becomes empty, so the required check catches it.
 function trimOnBlur(event) {
