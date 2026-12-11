@@ -53,7 +53,7 @@ jobs:
       - name: Check that the migrations match schema.prisma
         run: npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --config prisma7.config.ts --exit-code
       - run: node prisma/seed.js
-      - run: npm test
+      - run: npm run test:coverage
 
   frontend:
     name: Frontend
