@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Download,
   Plus,
@@ -18,7 +18,6 @@ const priorityStyles = {
 };
 
 const statusStyles = {
-  new: "border-slate-400 text-slate-600",
   reported: "border-slate-400 text-slate-600",
   verified: "border-blue-400 text-blue-700",
   assigned: "border-amber-400 text-amber-700",
@@ -27,10 +26,6 @@ const statusStyles = {
 
 function displayStatus(status) {
   const value = String(status || "").toLowerCase();
-
-  if (value === "new" || value === "reported") {
-    return "Reported";
-  }
 
   return value
     ? value.charAt(0).toUpperCase() + value.slice(1)
@@ -124,10 +119,7 @@ function exportCSV(incidents) {
 export default function Incidents() {
   const navigate = useNavigate();
 
-  const currentUser = getCurrentUser();
-
-  console.log("Logged-in user:", currentUser);
-  console.log("User role:", currentUser?.role);
+  const canCreate = ["operator", "admin"].includes(getCurrentUser()?.role);
 
   const [incidents, setIncidents] = useState([]);
   const [status, setStatus] = useState("");
@@ -202,7 +194,7 @@ export default function Incidents() {
             onChange={setStatus}
             options={[
               { value: "", label: "All" },
-              { value: "new", label: "Reported" },
+              { value: "reported", label: "Reported" },
               { value: "verified", label: "Verified" },
               { value: "assigned", label: "Assigned" },
               { value: "resolved", label: "Resolved" },
@@ -260,14 +252,15 @@ export default function Incidents() {
             Export list
           </button>
 
-          <button
-  type="button"
-  disabled
-  className="inline-flex h-[52px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#293d64] px-5 text-sm font-medium text-white transition hover:bg-[#203252] disabled:cursor-not-allowed"
->
-  <Plus size={18} />
-  <span>New incident</span>
-</button>
+          {canCreate && (
+            <Link
+              to="/incidents/new"
+              className="inline-flex h-[52px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#293d64] px-5 text-sm font-medium text-white transition hover:bg-[#203252] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#293d64]"
+            >
+              <Plus size={18} />
+              New incident
+            </Link>
+          )}
         </div>
       </div>
 

@@ -26,6 +26,7 @@ import Analytics from "./pages/Analytics";
 import UsersPage from "./pages/Users";
 import HazardTypes from "./pages/HazardTypes";
 import IncidentDetails from "./pages/IncidentDetails";
+import NewIncident from "./pages/NewIncident";
 import Login from "./pages/auth/Login.jsx";
 import Register from "./pages/auth/Register.jsx";
 
@@ -58,12 +59,14 @@ export default function App() {
             >
                 <Route path="/" element={<Overview />} />
                 <Route path="/incidents" element={<Incidents />} />
+                <Route path="/incidents/new" element={<NewIncident />} />
                 <Route path="/incidents/:id" element={<IncidentDetails />} />
                 <Route path="/tasks" element={<Tasks />} />
                 <Route path="/shelters" element={<Shelters />} />
                 <Route path="/resources" element={<Resources />} />
                 <Route path="/volunteers" element={<Volunteers />} />
                 <Route path="/notices" element={<Notices />} />
+                <Route path="/notices/:id" element={<Notices />} />
                 <Route path="/news-review" element={<NewsReview />} />
                 <Route path="/analytics" element={<Analytics />} />
                 <Route path="/users" element={<UsersPage />} />

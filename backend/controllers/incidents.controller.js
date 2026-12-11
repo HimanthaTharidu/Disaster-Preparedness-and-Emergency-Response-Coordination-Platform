@@ -1,3 +1,4 @@
+
 import * as incidentsService from '../services/incidents.service.js';
 
 export async function list(req, res) {
@@ -25,4 +26,10 @@ export async function update(req, res) {
   );
 
   res.json({ incident });
+}
+
+export async function remove(req, res) {
+  await incidentsService.deleteIncident(req.params.id);
+
+  res.status(204).send();
 }

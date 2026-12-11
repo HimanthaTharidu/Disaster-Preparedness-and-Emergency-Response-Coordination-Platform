@@ -8,6 +8,9 @@
     "start": "node index.js",
     "postinstall": "prisma generate",
     "test": "node --env-file=.env.test --test",
+    "test": "node --env-file=.env.test --experimental-test-module-mocks --test",
+    "test:unit": "npm test -- \"test/unit/*.test.js\"",
+    "test:coverage": "npm test -- --experimental-test-coverage",
     "seed": "node seed.js"
   },
   "dependencies": {

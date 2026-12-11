@@ -43,10 +43,6 @@ function formatTime(date) {
 }
 
 function displayStatus(status) {
-  if (status === "new" || status === "reported") {
-    return "Reported";
-  }
-
   return status
     ? status.charAt(0).toUpperCase() + status.slice(1)
     : "Unknown";

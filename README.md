@@ -113,7 +113,7 @@ The password is in `backend/data/users.json`. These are development accounts onl
 | `POST /auth/refresh` | session cookie | rotates the access and refresh cookies |
 | `POST /auth/logout` | session cookie | revokes the refresh cookie and clears both cookies (204) |
 | `GET /auth/me` | signed in | current user |
-| `GET /incidents` | operator, admin | list, newest first, filter with `?status=` (`new`, `verified`, `assigned`, `resolved`) and `?priority=` (`critical`, `high`, `medium`, `low`) |
+| `GET /incidents` | operator, admin | list, newest first, filter with `?status=` (`reported`, `verified`, `assigned`, `resolved`) and `?priority=` (`critical`, `high`, `medium`, `low`) |
 | `GET /incidents/:id` | operator, admin | one incident |
 | `GET /shelters` | signed in | shelters with capacity and occupancy |
 
@@ -127,18 +127,28 @@ Backend, from `backend/`:
 npm test
 ```
 
-This runs `node --test` with `.env.test`, which only sets `JWT_SECRET`. The suites that log in or read incidents and shelters (`login`, `authFlow`, `authMiddleware`, `refresh`, `incidents`, `mockData`) go through Prisma, so they need `DATABASE_URL` in `backend/.env` pointing at a migrated and seeded database. `health` and `password` run without one.
+`npm run test:unit` runs only `test/unit/`, which needs no database. `npm run test:coverage` adds a coverage report.
 
-The frontend has no automated tests. `frontend/TESTING.md` is a note from the first preview version.
+`npm test` runs `node --test` with `.env.test`, which only sets `JWT_SECRET`. The suites that log in or read incidents and shelters (`login`, `authFlow`, `authMiddleware`, `refresh`, `incidents`, `mockData`, `notices`, `resourceRequests`, `stockMovements`) go through Prisma, so they need `DATABASE_URL` in `backend/.env` pointing at a migrated and seeded database. `health` and `password` run without one.
+
+Frontend, from `frontend/`:
+
+```bash
+npm test
+```
+
+This runs Vitest. The suites cover the session refresh in `src/api/auth.js`, the New incident form and the notice editor, with the API mocked, so they need no backend. `frontend/TESTING.md` is a note from the first preview version.
+
+GitHub Actions runs both suites and the frontend build on every pull request and on every push to `dev` and `main`. The workflow is in `.github/workflows/ci.yml`. It starts an empty PostgreSQL database, applies the migrations and loads the seed data before the backend tests.
 
 ## Current status
 
 Working:
 
 - Backend: registration, login, token refresh and logout, role checks, incident list and detail, shelter list, all backed by PostgreSQL through Prisma.
-- Frontend: login and registration pages (English only for now; Sinhala and Tamil are planned), a route guard, the Overview dashboard, the Incidents list and detail pages, and the Shelters page with a map. These read from the API.
+- Frontend: login and registration pages (English only for now; Sinhala and Tamil are planned), a route guard, the Overview dashboard, the Incidents list and detail pages, the Shelters page with a map, and the Notices page (drafts in three languages, submit, approve and reject). These read from the API.
 
-Not built yet (placeholder pages only): Tasks, Resources, Volunteers and teams, Notices, News review, Analytics, Users and roles, Hazard types.
+Not built yet (placeholder pages only): Tasks, Resources, Volunteers and teams, News review, Analytics, Users and roles, Hazard types.
 
 Not started: the mobile app, shared Zod package, and PostGIS queries. The Prisma models store coordinates as plain `lat` and `lng` floats. There are no endpoints for creating or updating incidents or shelters.
 
