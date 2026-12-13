@@ -11,6 +11,9 @@ import depotsRoute from './routes/depots.route.js';
 import inventoryRoute from './routes/inventory.route.js';
 import resourceRequestsRoute from './routes/resource-requests.route.js';
 import stockMovementsRoute from './routes/stock-movements.route.js';
+import taskRoute from './routes/task.route.js'
+import areaRoute from './routes/areas.route.js';
+import teamsRoute from './routes/teams.route.js';
 import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import swaggerUi from 'swagger-ui-express';
@@ -47,7 +50,9 @@ app.use('/inventory', inventoryRoute);
 app.use('/resource-requests', resourceRequestsRoute);
 app.use('/stock-movements', stockMovementsRoute);
 app.use('/notices', noticesRoute);
-
+app.use('/tasks', taskRoute);
+app.use('/areas', areaRoute);
+app.use('/teams', teamsRoute)
 app.use(notFound);
 app.use(errorHandler);
 
