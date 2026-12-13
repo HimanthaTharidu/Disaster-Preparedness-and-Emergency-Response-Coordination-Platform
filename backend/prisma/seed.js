@@ -12,6 +12,8 @@ function readJson(relativePath){
 const users = readJson('../data/users.json');
 const incidents = readJson('../data/incidents.json');
 const shelters = readJson('../data/shelters.json');
+const areas = readJson('../data/areas.json');
+const tasks = readJson('../data/tasks.json');
 
 async function main() {
   // Hash fixture passwords before storing them.
@@ -54,10 +56,26 @@ async function main() {
         update: shelter,
       });
     }
+
+    for (const area of areas) {
+      await tx.area.upsert({
+        where: { id: area.id },
+        create: area,
+        update: area,
+      });
+    }
+
+    for(const task of tasks){
+      await tx.task.upsert({
+        where: { id: task.id },
+        create: task,
+        update: task,
+      });
+    }
   });
 
   console.log(
-    `Seeded ${users.length} users, ${incidents.length} incidents, and ${shelters.length} shelters.`
+    `Seeded ${users.length} users, ${incidents.length} incidents, ${shelters.length} shelters, ${areas.length} areas, and ${tasks.length} tasks.`
   );
 }
 
