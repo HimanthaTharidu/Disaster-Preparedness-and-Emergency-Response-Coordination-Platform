@@ -35,7 +35,19 @@ frontend/
 - Node.js 22.12 or newer (taken from the original frontend setup; not pinned in either package.json)
 - A running PostgreSQL server and an empty database for the API
 
-## Setup
+## Run it with Docker
+
+This needs only Docker. It starts PostgreSQL, updates the tables and runs the API and the dashboard.
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+docker compose run --rm migrate node prisma/seed.js
+```
+
+Open `http://localhost:8080`. nginx serves the dashboard there and passes `/api` to the backend. The third command loads the seed accounts and is needed once. `docker compose down` stops everything and keeps the data, `docker compose down -v` deletes the data too.
+
+## Setup without Docker
 
 ### Backend
 
@@ -139,7 +151,7 @@ npm test
 
 This runs Vitest. The suites cover the session refresh in `src/api/auth.js`, the New incident form and the notice editor, with the API mocked, so they need no backend. `frontend/TESTING.md` is a note from the first preview version.
 
-GitHub Actions runs both suites and the frontend build on every pull request and on every push to `dev` and `main`. The workflow is in `.github/workflows/ci.yml`. It starts an empty PostgreSQL database, applies the migrations and loads the seed data before the backend tests.
+GitHub Actions runs both suites, the frontend build and the Docker setup on every pull request and on every push to `dev` and `main`. The workflow is in `.github/workflows/ci.yml`. It starts an empty PostgreSQL database, applies the migrations and loads the seed data before the backend tests.
 
 ## Current status
 

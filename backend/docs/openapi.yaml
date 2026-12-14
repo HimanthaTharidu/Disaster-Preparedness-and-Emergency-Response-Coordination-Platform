@@ -2,23 +2,26 @@ openapi: 3.1.0
 info:
   title: Disaster Preparedness and Emergency Response Coordination API
   version: 1.0.0
-  description: API for authentication, disaster incidents, emergency shelters,
-    resources, depots, volunteer coordination, teams, and tasks.
+  description: API for authentication, disaster incidents, emergency shelters, resources, depots, volunteer coordination, teams, and tasks.
 servers:
   - url: http://localhost:3000
     description: Local development server
 tags:
-- name: Health
-- name: Authentication
-- name: Incidents
-- name: Shelters
-- name: Resources
-- name: Depots
-- name: Inventory
-- name: Resource Requests
-- name: Stock Movements
-- name: Tasks
-- name: Teams
+  - name: Health
+  - name: Authentication
+  - name: Incidents
+  - name: Shelters
+  - name: Resources
+  - name: Depots
+  - name: Inventory
+  - name: Resource Requests
+  - name: Stock Movements
+  - name: Hazard Types
+  - name: Areas
+  - name: Skills
+  - name: Tasks
+  - name: Teams
+  - name: Volunteers
 components:
   securitySchemes:
     accessCookieAuth:
@@ -150,12 +153,12 @@ components:
             - low
         status:
           type: string
-          enum: &id001
-          - reported
-          - new
-          - verified
-          - assigned
-          - resolved
+          enum: &a1
+            - reported
+            - new
+            - verified
+            - assigned
+            - resolved
           default: reported
         place:
           type: string
@@ -207,7 +210,7 @@ components:
             - low
         status:
           type: string
-          enum: *id001
+          enum: *a1
           default: reported
           description: Optional. Defaults to reported when omitted.
         place:
@@ -258,7 +261,7 @@ components:
             - low
         status:
           type: string
-          enum: *id001
+          enum: *a1
         place:
           type: string
           minLength: 1
@@ -767,14 +770,613 @@ components:
           type: string
           maxLength: 1000
       required:
-      - resourceId
-      - type
-      - quantity
-      description: 'For received movements, provide toDepotId only. For distributed movements, provide
-        fromDepotId only. For transferred movements, provide both different depot IDs. For adjustments,
-        provide exactly one depot ID. toDepotId increases stock and fromDepotId decreases stock.
-
-        '
+        - resourceId
+        - type
+        - quantity
+      description: For received movements, provide toDepotId only. For distributed movements, provide fromDepotId only. For transferred movements, provide both different depot IDs. For adjustments, provide exactly one depot ID. toDepotId increases stock and fromDepotId decreases stock.
+    HazardType:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type:
+            - string
+            - "null"
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - slug
+        - description
+        - isActive
+        - createdAt
+        - updatedAt
+    CreateHazardTypeRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+        slug:
+          type: string
+          minLength: 2
+          maxLength: 100
+          pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
+        description:
+          type: string
+          maxLength: 1000
+      required:
+        - name
+        - slug
+    UpdateHazardTypeRequest:
+      type: object
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+        slug:
+          type: string
+          minLength: 2
+          maxLength: 100
+          pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
+        description:
+          type:
+            - string
+            - "null"
+          maxLength: 1000
+    UpdateHazardTypeStatusRequest:
+      type: object
+      properties:
+        isActive:
+          type: boolean
+      required:
+        - isActive    '
+    Area:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type:
+            - string
+            - "null"
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - isActive
+        - createdAt
+        - updatedAt
+    CreateAreaRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 500
+      required:
+        - name
+    UpdateAreaRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+        description:
+          type:
+            - string
+            - "null"
+          maxLength: 500
+        isActive:
+          type: boolean
+      minProperties: 1
+    Skill:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type:
+            - string
+            - "null"
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - isActive
+        - createdAt
+        - updatedAt
+    CreateSkillRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 500
+      required:
+        - name
+    UpdateSkillRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+        description:
+          type:
+            - string
+            - "null"
+          maxLength: 500
+        isActive:
+          type: boolean
+      minProperties: 1
+    Task:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type:
+            - string
+            - "null"
+        areaId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+            - pending
+            - in_progress
+            - completed
+            - cancelled
+        priority:
+          type: string
+          enum:
+            - low
+            - medium
+            - high
+            - critical
+        dueDate:
+          type:
+            - string
+            - "null"
+          format: date-time
+        createdById:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        area:
+          $ref: "#/components/schemas/Area"
+        teams:
+          type: array
+          items:
+            type: object
+            properties:
+              taskId:
+                type: string
+                format: uuid
+              teamId:
+                type: string
+                format: uuid
+              assignedAt:
+                type: string
+                format: date-time
+              team:
+                $ref: "#/components/schemas/Team"
+        createdBy:
+          $ref: "#/components/schemas/UserSummary"
+      required:
+        - id
+        - title
+        - areaId
+        - status
+        - priority
+        - createdById
+        - createdAt
+        - updatedAt
+    CreateTaskRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 150
+        description:
+          type: string
+          maxLength: 1000
+        areaId:
+          type: string
+          format: uuid
+        priority:
+          type: string
+          enum:
+            - low
+            - medium
+            - high
+            - critical
+        dueDate:
+          type: string
+          format: date-time
+        teamIds:
+          type: array
+          minItems: 1
+          maxItems: 100
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
+      required:
+        - title
+        - areaId
+        - teamIds
+    UpdateTaskRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 150
+        description:
+          type:
+            - string
+            - "null"
+          maxLength: 1000
+        areaId:
+          type: string
+          format: uuid
+        priority:
+          type: string
+          enum:
+            - low
+            - medium
+            - high
+            - critical
+        dueDate:
+          type:
+            - string
+            - "null"
+          format: date-time
+      minProperties: 1
+    UpdateTaskTeamsRequest:
+      type: object
+      properties:
+        teamIds:
+          type: array
+          minItems: 1
+          maxItems: 100
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
+      required:
+        - teamIds
+    UpdateTaskStatusRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+            - pending
+            - in_progress
+            - completed
+            - cancelled
+      required:
+        - status
+    Team:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+        description:
+          type:
+            - string
+            - "null"
+          maxLength: 500
+        areaId:
+          type: string
+          format: uuid
+        leaderId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        area:
+          oneOf:
+            - $ref: "#/components/schemas/AreaSummary"
+            - $ref: "#/components/schemas/Area"
+        leader:
+          oneOf:
+            - $ref: "#/components/schemas/TeamVolunteer"
+            - type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                user:
+                  $ref: "#/components/schemas/UserSummary"
+        members:
+          type: array
+          items:
+            oneOf:
+              - $ref: "#/components/schemas/TeamMember"
+              - type: object
+                properties:
+                  teamId:
+                    type: string
+                    format: uuid
+                  volunteerId:
+                    type: string
+                    format: uuid
+                  joinedAt:
+                    type: string
+                    format: date-time
+                  volunteer:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      user:
+                        $ref: "#/components/schemas/UserSummary"
+      required:
+        - id
+        - name
+        - areaId
+        - leaderId
+        - status
+        - createdAt
+        - updatedAt
+        - area
+        - leader
+        - members
+    CreateTeamRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 500
+        areaId:
+          type: string
+          format: uuid
+        leaderId:
+          type: string
+          format: uuid
+        memberIds:
+          type: array
+          minItems: 1
+          maxItems: 100
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
+      required:
+        - name
+        - areaId
+        - leaderId
+        - memberIds
+      description: The leader must be included in memberIds.
+    UpdateTeamRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+        description:
+          type:
+            - string
+            - "null"
+          maxLength: 500
+        areaId:
+          type: string
+          format: uuid
+        leaderId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+      minProperties: 1
+    UpdateTeamMembersRequest:
+      type: object
+      properties:
+        memberIds:
+          type: array
+          minItems: 1
+          maxItems: 100
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
+      required:
+        - memberIds
+      description: The existing team leader must remain included in memberIds.
+    VolunteerProfile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        user:
+          $ref: "#/components/schemas/VolunteerUser"
+        area:
+          $ref: "#/components/schemas/Area"
+        availability:
+          type: string
+          enum:
+            - available
+            - unavailable
+            - busy
+        skills:
+          type: array
+          items:
+            $ref: "#/components/schemas/Skill"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - user
+        - area
+        - availability
+        - skills
+        - createdAt
+        - updatedAt
+    UpdateVolunteerAvailabilityRequest:
+      type: object
+      properties:
+        availability:
+          type: string
+          enum:
+            - available
+            - unavailable
+            - busy
+      required:
+        - availability
+    UpdateVolunteerAreaRequest:
+      type: object
+      properties:
+        areaId:
+          type: string
+          format: uuid
+      required:
+        - areaId
+    UpdateVolunteerSkillsRequest:
+      type: object
+      properties:
+        skillIds:
+          type: array
+          minItems: 1
+          maxItems: 20
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
+      required:
+        - skillIds
+    UpdateVolunteerProfileRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        phoneNumber:
+          type:
+            - string
+            - "null"
+          minLength: 7
+          maxLength: 20
+          pattern: ^[+]?[-\d\s().]+$
+      minProperties: 1
+    UserSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+      required:
+        - id
+        - name
+        - email
+    VolunteerUser:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        phoneNumber:
+          type:
+            - string
+            - "null"
+      required:
+        - id
+        - name
+        - email
     AreaSummary:
       type: object
       properties:
@@ -873,125 +1475,6 @@ components:
         - volunteerId
         - joinedAt
         - volunteer
-    Team:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        name:
-          type: string
-          minLength: 2
-          maxLength: 100
-        description:
-          type:
-            - string
-            - "null"
-          maxLength: 500
-        areaId:
-          type: string
-          format: uuid
-        leaderId:
-          type: string
-          format: uuid
-        status:
-          type: string
-          enum:
-            - active
-            - inactive
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-        area:
-          $ref: "#/components/schemas/AreaSummary"
-        leader:
-          $ref: "#/components/schemas/TeamVolunteer"
-        members:
-          type: array
-          items:
-            $ref: "#/components/schemas/TeamMember"
-      required:
-        - id
-        - name
-        - areaId
-        - leaderId
-        - status
-        - createdAt
-        - updatedAt
-        - area
-        - leader
-        - members
-    CreateTeamRequest:
-      type: object
-      properties:
-        name:
-          type: string
-          minLength: 2
-          maxLength: 100
-        description:
-          type: string
-          maxLength: 500
-        areaId:
-          type: string
-          format: uuid
-        leaderId:
-          type: string
-          format: uuid
-        memberIds:
-          type: array
-          minItems: 1
-          maxItems: 100
-          uniqueItems: true
-          items:
-            type: string
-            format: uuid
-      required:
-        - name
-        - areaId
-        - leaderId
-        - memberIds
-      description: The leader must be included in memberIds.
-    UpdateTeamRequest:
-      type: object
-      minProperties: 1
-      properties:
-        name:
-          type: string
-          minLength: 2
-          maxLength: 100
-        description:
-          type:
-            - string
-            - "null"
-          maxLength: 500
-        areaId:
-          type: string
-          format: uuid
-        leaderId:
-          type: string
-          format: uuid
-        status:
-          type: string
-          enum:
-            - active
-            - inactive
-    UpdateTeamMembersRequest:
-      type: object
-      properties:
-        memberIds:
-          type: array
-          minItems: 1
-          maxItems: 100
-          uniqueItems: true
-          items:
-            type: string
-            format: uuid
-      required:
-        - memberIds
-      description: The existing team leader must remain included in memberIds.
 paths:
   /health:
     get:
@@ -1011,6 +1494,7 @@ paths:
                     example: ok
                   uptimeSeconds:
                     type: integer
+      operationId: getHealth
   /auth/register:
     post:
       tags:
@@ -1042,6 +1526,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: registerUser
   /auth/login:
     post:
       tags:
@@ -1072,13 +1557,13 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: loginUser
   /auth/refresh:
     post:
       tags:
         - Authentication
       summary: Exchange a refresh token for a new token pair
-      description: Refresh tokens are single-use; a successful request invalidates the
-        submitted token.
+      description: Refresh tokens are single-use; a successful request invalidates the submitted token.
       security:
         - refreshCookieAuth: []
       responses:
@@ -1094,6 +1579,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: refreshSession
   /auth/logout:
     post:
       tags:
@@ -1104,6 +1590,7 @@ paths:
       responses:
         "204":
           description: Session ended
+      operationId: logoutUser
   /auth/me:
     get:
       tags:
@@ -1129,6 +1616,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: getCurrentUser
   /incidents:
     get:
       tags:
@@ -1143,7 +1631,7 @@ paths:
           required: false
           schema:
             type: string
-            enum: *id001
+            enum: *a1
         - name: priority
           in: query
           required: false
@@ -1180,13 +1668,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: getIncidents
     post:
       tags:
         - Incidents
       summary: Create a new incident
-      description: Only Admin and Operator users can create incidents. If status is
-        omitted, it defaults to reported. The reporting time is generated by the
-        server.
+      description: Only Admin and Operator users can create incidents. If status is omitted, it defaults to reported. The reporting time is generated by the server.
       security:
         - accessCookieAuth: []
       requestBody:
@@ -1225,6 +1712,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: createIncident
   /incidents/{id}:
     get:
       tags:
@@ -1264,12 +1752,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: getIncidentById
     patch:
       tags:
         - Incidents
       summary: Update an existing incident
-      description: Only Admin and Operator users can update incidents. At least one
-        field must be provided.
+      description: Only Admin and Operator users can update incidents. At least one field must be provided.
       security:
         - accessCookieAuth: []
       parameters:
@@ -1321,6 +1809,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: updateIncident
     delete:
       tags:
         - Incidents
@@ -1356,6 +1845,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: deleteIncident
   /shelters:
     get:
       tags:
@@ -1400,6 +1890,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: getShelters
     post:
       tags:
         - Shelters
@@ -1443,6 +1934,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: createShelter
   /shelters/{id}:
     get:
       tags:
@@ -1482,6 +1974,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: getShelterById
     patch:
       tags:
         - Shelters
@@ -1538,6 +2031,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: updateShelter
   /resources:
     get:
       tags:
@@ -1566,6 +2060,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: getResources
     post:
       tags:
         - Resources
@@ -1615,6 +2110,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: createResource
   /resources/{id}:
     get:
       tags:
@@ -1654,6 +2150,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: getResourceById
     patch:
       tags:
         - Resources
@@ -1716,6 +2213,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: updateResource
     delete:
       tags:
         - Resources
@@ -1757,6 +2255,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: deleteResource
   /depots:
     get:
       tags:
@@ -1785,6 +2284,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: getDepots
     post:
       tags:
         - Depots
@@ -1834,6 +2334,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: createDepot
   /depots/{id}:
     get:
       tags:
@@ -1873,6 +2374,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: getDepotById
     patch:
       tags:
         - Depots
@@ -1935,6 +2437,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: updateDepot
     delete:
       tags:
         - Depots
@@ -1976,13 +2479,13 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: deleteDepot
   /inventory:
     get:
       tags:
         - Inventory
       summary: List inventory records
-      description: Available to all authenticated users. Supports optional resourceId
-        and depotId filters.
+      description: Available to all authenticated users. Supports optional resourceId and depotId filters.
       security:
         - accessCookieAuth: []
       parameters:
@@ -2024,6 +2527,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: getInventory
     post:
       tags:
         - Inventory
@@ -2079,6 +2583,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: createInventoryItem
   /inventory/{id}:
     get:
       tags:
@@ -2118,6 +2623,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: getInventoryItemById
     patch:
       tags:
         - Inventory
@@ -2174,13 +2680,13 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: updateInventoryItem
   /resource-requests:
     get:
       tags:
         - Resource Requests
       summary: List resource requests
-      description: Field users can view only their own requests. Operator and Admin
-        users can view all requests.
+      description: Field users can view only their own requests. Operator and Admin users can view all requests.
       security:
         - accessCookieAuth: []
       responses:
@@ -2203,12 +2709,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: getResourceRequests
     post:
       tags:
         - Resource Requests
       summary: Submit a resource request
-      description: Any authenticated user can submit a request. The requesting user is
-        taken from the access token.
+      description: Any authenticated user can submit a request. The requesting user is taken from the access token.
       security:
         - accessCookieAuth: []
       requestBody:
@@ -2250,13 +2756,13 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: createResourceRequest
   /resource-requests/{id}:
     get:
       tags:
         - Resource Requests
       summary: Get a resource request by ID
-      description: Field users can view only their own requests. Operator and Admin
-        users can view any request.
+      description: Field users can view only their own requests. Operator and Admin users can view any request.
       security:
         - accessCookieAuth: []
       parameters:
@@ -2296,6 +2802,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: getResourceRequestById
   /resource-requests/{id}/cancel:
     patch:
       tags:
@@ -2350,13 +2857,13 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: cancelResourceRequest
   /resource-requests/{id}/status:
     patch:
       tags:
         - Resource Requests
       summary: Update resource request status
-      description: Only Operator and Admin users can approve, reject, or cancel a
-        request. Fulfillment is handled through stock movement operations.
+      description: Only Operator and Admin users can approve, reject, or cancel a request. Fulfillment is handled through stock movement operations.
       security:
         - accessCookieAuth: []
       parameters:
@@ -2411,6 +2918,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: updateResourceRequestStatus
   /stock-movements:
     get:
       tags:
@@ -2434,14 +2942,13 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: getStockMovements
     post:
       tags:
         - Stock Movements
       summary: Create a stock movement
-      description: >
-        Only Operator and Admin users can record stock movements. Inventory
-        quantities are updated in the same database transaction as the movement
-        record. A movement that would reduce stock below zero is rejected.
+      description: |
+        Only Operator and Admin users can record stock movements. Inventory quantities are updated in the same database transaction as the movement record. A movement that would reduce stock below zero is rejected.
       security:
         - accessCookieAuth: []
       requestBody:
@@ -2515,6 +3022,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      operationId: createStockMovement
   /stock-movements/{id}:
     get:
       tags:
@@ -2548,15 +3056,602 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
+      operationId: getStockMovementById
+  /hazards:
+    get:
+      tags:
+        - Hazard Types
+      summary: List hazard types
+      description: Available to all authenticated users. Supports searching and filtering.
+      security:
+        - accessCookieAuth: []
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+        - name: isActive
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - "true"
+              - "false"
+      responses:
+        "200":
+          description: Hazard types retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/HazardType"
+        "400":
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      operationId: getHazardTypes
+    post:
+      tags:
+        - Hazard Types
+      summary: Create a hazard type
+      description: Only Operator and Admin users can create hazard types.
+      security:
+        - accessCookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateHazardTypeRequest"
+      responses:
+        "201":
+          description: Hazard type created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  item:
+                    $ref: "#/components/schemas/HazardType"
+        "400":
+          description: Invalid request data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Only Operator and Admin users can create hazard types
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Hazard name or slug already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      operationId: createHazardType
+  /hazards/{id}:
+    get:
+      tags:
+        - Hazard Types
+      summary: Get a hazard type by ID
+      description: Available to all authenticated users.
+      security:
+        - accessCookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Hazard type details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  item:
+                    $ref: "#/components/schemas/HazardType"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Hazard type not found or invalid ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      operationId: getHazardTypeById
+    patch:
+      tags:
+        - Hazard Types
+      summary: Update a hazard type
+      description: Only Operator and Admin users can update hazard types.
+      security:
+        - accessCookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateHazardTypeRequest"
+      responses:
+        "200":
+          description: Hazard type updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  item:
+                    $ref: "#/components/schemas/HazardType"
+        "400":
+          description: Invalid request data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Only Operator and Admin users can update hazard types
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Hazard type not found or invalid ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Hazard name or slug already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      operationId: updateHazardType
+    delete:
+      tags:
+        - Hazard Types
+      summary: Delete a hazard type
+      description: Only Admin users can delete hazard types. A hazard type referenced by incidents or notices cannot be deleted.
+      security:
+        - accessCookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Hazard type deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Only Admin users can delete hazard types
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Hazard type not found or invalid ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Hazard type is referenced by existing records
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      operationId: deleteHazardType
+  /hazards/{id}/status:
+    patch:
+      tags:
+        - Hazard Types
+      summary: Activate or deactivate a hazard type
+      description: Only Operator and Admin users can change hazard type status.
+      security:
+        - accessCookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateHazardTypeStatusRequest"
+      responses:
+        "200":
+          description: Hazard type status updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  item:
+                    $ref: "#/components/schemas/HazardType"
+        "400":
+          description: Invalid request data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Only Operator and Admin users can update hazard status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Hazard type not found or invalid ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      operationId: updateHazardTypeStatus
+  /areas:
+    get:
+      tags:
+        - Areas
+      summary: List active areas
+      description: Returns all active areas.
+      operationId: getAreas
+      responses:
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  areas:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Area"
+    post:
+      tags:
+        - Areas
+      summary: Create an area
+      description: Creates an area. Requires the admin role.
+      operationId: createArea
+      security:
+        - accessCookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAreaRequest"
+      responses:
+        "201":
+          description: Area created.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  area:
+                    $ref: "#/components/schemas/Area"
+        "400":
+          description: Invalid request or validation error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Insufficient permissions.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Conflict with existing data.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /areas/{id}:
+    patch:
+      tags:
+        - Areas
+      summary: Update an area
+      description: Updates an area. Requires the admin role.
+      operationId: updateArea
+      security:
+        - accessCookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Resource UUID.
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAreaRequest"
+      responses:
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  area:
+                    $ref: "#/components/schemas/Area"
+        "400":
+          description: Invalid request or validation error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Insufficient permissions.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Requested resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Conflict with existing data.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /skills:
+    get:
+      tags:
+        - Skills
+      summary: List active skills
+      description: Returns all active skills.
+      operationId: getSkills
+      responses:
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  skills:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Skill"
+    post:
+      tags:
+        - Skills
+      summary: Create a skill
+      description: Creates a skill. Requires the admin role.
+      operationId: createSkill
+      security:
+        - accessCookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSkillRequest"
+      responses:
+        "201":
+          description: Skill created.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  skill:
+                    $ref: "#/components/schemas/Skill"
+        "400":
+          description: Invalid request or validation error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Insufficient permissions.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Conflict with existing data.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /skills/{id}:
+    patch:
+      tags:
+        - Skills
+      summary: Update a skill
+      description: Updates a skill. Requires the admin role.
+      operationId: updateSkill
+      security:
+        - accessCookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Resource UUID.
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSkillRequest"
+      responses:
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  skill:
+                    $ref: "#/components/schemas/Skill"
+        "400":
+          description: Invalid request or validation error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Insufficient permissions.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Requested resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Conflict with existing data.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /tasks:
     get:
       tags:
         - Tasks
       summary: List tasks
-      description: Available to all authenticated users. Results can be filtered by status, priority, and area.
+      description: Returns tasks for authenticated users.
+      operationId: getTasks
       security:
         - accessCookieAuth: []
+      responses:
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Task"
+        "401": &a2
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
       parameters:
         - name: status
           in: query
@@ -2584,103 +3679,12 @@ paths:
           schema:
             type: string
             format: uuid
-      responses:
-        "200":
-          description: Task list
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        id:
-                          type: string
-                          format: uuid
-                        title:
-                          type: string
-                        description:
-                          type:
-                            - string
-                            - "null"
-                        areaId:
-                          type: string
-                          format: uuid
-                        status:
-                          type: string
-                          enum:
-                            - pending
-                            - in_progress
-                            - completed
-                            - cancelled
-                        priority:
-                          type: string
-                          enum:
-                            - low
-                            - medium
-                            - high
-                            - critical
-                        dueDate:
-                          type:
-                            - string
-                            - "null"
-                          format: date-time
-                        createdById:
-                          type: string
-                          format: uuid
-                        createdAt:
-                          type: string
-                          format: date-time
-                        updatedAt:
-                          type: string
-                          format: date-time
-                        area:
-                          type: object
-                          additionalProperties: true
-                        teams:
-                          type: array
-                          items:
-                            type: object
-                            additionalProperties: true
-                        createdBy:
-                          type:
-                            - object
-                            - "null"
-                          additionalProperties: true
-                      required:
-                        - id
-                        - title
-                        - areaId
-                        - status
-                        - priority
-                        - dueDate
-                        - createdById
-                        - createdAt
-                        - updatedAt
-                        - area
-                        - teams
-                required:
-                  - data
-        "400":
-          description: Invalid query parameters
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ValidationErrorResponse"
-        "401":
-          description: Missing or invalid access token
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
     post:
       tags:
         - Tasks
       summary: Create a task
-      description: Only administrators can create tasks. Assigned teams must be active and belong to the selected area.
+      description: Creates a task and assigns teams. Requires the admin role.
+      operationId: createTask
       security:
         - accessCookieAuth: []
       requestBody:
@@ -2688,44 +3692,10 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                title:
-                  type: string
-                  minLength: 3
-                  maxLength: 150
-                description:
-                  type: string
-                  maxLength: 1000
-                areaId:
-                  type: string
-                  format: uuid
-                priority:
-                  type: string
-                  enum:
-                    - low
-                    - medium
-                    - high
-                    - critical
-                  default: medium
-                dueDate:
-                  type: string
-                  format: date-time
-                teamIds:
-                  type: array
-                  minItems: 1
-                  maxItems: 100
-                  uniqueItems: true
-                  items:
-                    type: string
-                    format: uuid
-              required:
-                - title
-                - areaId
-                - teamIds
+              $ref: "#/components/schemas/CreateTaskRequest"
       responses:
         "201":
-          description: Task created successfully
+          description: Task created.
           content:
             application/json:
               schema:
@@ -2734,92 +3704,22 @@ paths:
                   message:
                     type: string
                   data:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                      title:
-                        type: string
-                      description:
-                        type:
-                          - string
-                          - "null"
-                      areaId:
-                        type: string
-                        format: uuid
-                      status:
-                        type: string
-                        enum:
-                          - pending
-                          - in_progress
-                          - completed
-                          - cancelled
-                      priority:
-                        type: string
-                        enum:
-                          - low
-                          - medium
-                          - high
-                          - critical
-                      dueDate:
-                        type:
-                          - string
-                          - "null"
-                        format: date-time
-                      createdById:
-                        type: string
-                        format: uuid
-                      createdAt:
-                        type: string
-                        format: date-time
-                      updatedAt:
-                        type: string
-                        format: date-time
-                      area:
-                        type: object
-                        additionalProperties: true
-                      teams:
-                        type: array
-                        items:
-                          type: object
-                          additionalProperties: true
-                      createdBy:
-                        type:
-                          - object
-                          - "null"
-                        additionalProperties: true
-                    required:
-                      - id
-                      - title
-                      - areaId
-                      - status
-                      - priority
-                      - dueDate
-                      - createdById
-                      - createdAt
-                      - updatedAt
-                      - area
-                      - teams
-                required:
-                  - message
-                  - data
+                    $ref: "#/components/schemas/Task"
         "400":
-          description: Invalid task details, inactive area or teams, or teams outside the selected area
+          description: Invalid request or validation error.
           content:
             application/json:
               schema:
-                oneOf:
-                  - $ref: "#/components/schemas/ValidationErrorResponse"
-                  - $ref: "#/components/schemas/ErrorResponse"
-        "401":
-          description: Missing or invalid access token
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401": *a2
+        "403":
+          description: Insufficient permissions.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-        "403":
-          description: Only administrators can create tasks
+        "404":
+          description: Requested resource not found.
           content:
             application/json:
               schema:
@@ -2828,103 +3728,38 @@ paths:
     get:
       tags:
         - Tasks
-      summary: Get a task by ID
-      description: Available to all authenticated users.
+      summary: Get a task
+      description: Returns a task by its UUID.
+      operationId: getTaskById
       security:
         - accessCookieAuth: []
       parameters:
-        - name: id
+        - &a3
+          name: id
           in: path
           required: true
+          description: Resource UUID.
           schema:
             type: string
             format: uuid
       responses:
         "200":
-          description: Task details
+          description: Successful response.
           content:
             application/json:
               schema:
                 type: object
                 properties:
                   data:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                      title:
-                        type: string
-                      description:
-                        type:
-                          - string
-                          - "null"
-                      areaId:
-                        type: string
-                        format: uuid
-                      status:
-                        type: string
-                        enum:
-                          - pending
-                          - in_progress
-                          - completed
-                          - cancelled
-                      priority:
-                        type: string
-                        enum:
-                          - low
-                          - medium
-                          - high
-                          - critical
-                      dueDate:
-                        type:
-                          - string
-                          - "null"
-                        format: date-time
-                      createdById:
-                        type: string
-                        format: uuid
-                      createdAt:
-                        type: string
-                        format: date-time
-                      updatedAt:
-                        type: string
-                        format: date-time
-                      area:
-                        type: object
-                        additionalProperties: true
-                      teams:
-                        type: array
-                        items:
-                          type: object
-                          additionalProperties: true
-                      createdBy:
-                        type:
-                          - object
-                          - "null"
-                        additionalProperties: true
-                    required:
-                      - id
-                      - title
-                      - areaId
-                      - status
-                      - priority
-                      - dueDate
-                      - createdById
-                      - createdAt
-                      - updatedAt
-                      - area
-                      - teams
-                required:
-                  - data
-        "401":
-          description: Missing or invalid access token
+                    $ref: "#/components/schemas/Task"
+        "401": &a4
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-        "404":
-          description: Task not found
+        "404": &a5
+          description: Requested resource not found.
           content:
             application/json:
               schema:
@@ -2932,52 +3767,22 @@ paths:
     patch:
       tags:
         - Tasks
-      summary: Update task details
-      description: Only administrators can update task title, description, area, priority, or due date.
+      summary: Update a task
+      description: Updates task details. Requires the admin role.
+      operationId: updateTask
       security:
         - accessCookieAuth: []
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
+        - *a3
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
-              minProperties: 1
-              properties:
-                title:
-                  type: string
-                  minLength: 3
-                  maxLength: 150
-                description:
-                  type:
-                    - string
-                    - "null"
-                  maxLength: 1000
-                areaId:
-                  type: string
-                  format: uuid
-                priority:
-                  type: string
-                  enum:
-                    - low
-                    - medium
-                    - high
-                    - critical
-                dueDate:
-                  type:
-                    - string
-                    - "null"
-                  format: date-time
+              $ref: "#/components/schemas/UpdateTaskRequest"
       responses:
         "200":
-          description: Task updated successfully
+          description: Successful response.
           content:
             application/json:
               schema:
@@ -2986,49 +3791,35 @@ paths:
                   message:
                     type: string
                   data:
-                    type: object
-                    additionalProperties: true
-                required:
-                  - message
-                  - data
+                    $ref: "#/components/schemas/Task"
         "400":
-          description: Invalid update, inactive area, or area conflicts with assigned teams
+          description: Invalid request or validation error.
           content:
             application/json:
               schema:
-                oneOf:
-                  - $ref: "#/components/schemas/ValidationErrorResponse"
-                  - $ref: "#/components/schemas/ErrorResponse"
-        "401":
-          description: Missing or invalid access token
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401": *a4
         "403":
-          description: Only administrators can update tasks
+          description: Insufficient permissions.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-        "404":
-          description: Task not found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a5
   /tasks/{id}/teams:
     put:
       tags:
         - Tasks
-      summary: Replace assigned teams
-      description: Only administrators can replace assigned teams. Teams must be active and belong to the task area.
+      summary: Update task team assignments
+      description: Replaces the teams assigned to a task. Requires the admin role.
+      operationId: updateTaskTeams
       security:
         - accessCookieAuth: []
       parameters:
         - name: id
           in: path
           required: true
+          description: Resource UUID.
           schema:
             type: string
             format: uuid
@@ -3037,21 +3828,10 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                teamIds:
-                  type: array
-                  minItems: 1
-                  maxItems: 100
-                  uniqueItems: true
-                  items:
-                    type: string
-                    format: uuid
-              required:
-                - teamIds
+              $ref: "#/components/schemas/UpdateTaskTeamsRequest"
       responses:
         "200":
-          description: Task teams updated successfully
+          description: Successful response.
           content:
             application/json:
               schema:
@@ -3060,33 +3840,27 @@ paths:
                   message:
                     type: string
                   data:
-                    type: object
-                    additionalProperties: true
-                required:
-                  - message
-                  - data
+                    $ref: "#/components/schemas/Task"
         "400":
-          description: Invalid team IDs or teams outside the task area
+          description: Invalid request or validation error.
           content:
             application/json:
               schema:
-                oneOf:
-                  - $ref: "#/components/schemas/ValidationErrorResponse"
-                  - $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ValidationErrorResponse"
         "401":
-          description: Missing or invalid access token
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: Only administrators can replace assigned teams
+          description: Insufficient permissions.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
-          description: Task not found
+          description: Requested resource not found.
           content:
             application/json:
               schema:
@@ -3096,13 +3870,15 @@ paths:
       tags:
         - Tasks
       summary: Update task status
-      description: Administrators can update any task status. Other users must be active volunteers in a team assigned to the task.
+      description: Updates task status. Allowed for admins or active volunteers belonging to an active team assigned to the task.
+      operationId: updateTaskStatus
       security:
         - accessCookieAuth: []
       parameters:
         - name: id
           in: path
           required: true
+          description: Resource UUID.
           schema:
             type: string
             format: uuid
@@ -3111,20 +3887,10 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                status:
-                  type: string
-                  enum:
-                    - pending
-                    - in_progress
-                    - completed
-                    - cancelled
-              required:
-                - status
+              $ref: "#/components/schemas/UpdateTaskStatusRequest"
       responses:
         "200":
-          description: Task status updated successfully
+          description: Successful response.
           content:
             application/json:
               schema:
@@ -3133,31 +3899,27 @@ paths:
                   message:
                     type: string
                   data:
-                    type: object
-                    additionalProperties: true
-                required:
-                  - message
-                  - data
+                    $ref: "#/components/schemas/Task"
         "400":
-          description: Invalid status
+          description: Invalid request or validation error.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ValidationErrorResponse"
         "401":
-          description: Missing or invalid access token
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: User is not a member of a team assigned to this task
+          description: Insufficient permissions.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
-          description: Task not found
+          description: Requested resource not found.
           content:
             application/json:
               schema:
@@ -3167,12 +3929,13 @@ paths:
       tags:
         - Teams
       summary: List teams
-      description: Only administrators can list teams.
+      description: Returns teams. Requires the admin role.
+      operationId: getTeams
       security:
         - accessCookieAuth: []
       responses:
         "200":
-          description: Team list
+          description: Successful response.
           content:
             application/json:
               schema:
@@ -3182,16 +3945,14 @@ paths:
                     type: array
                     items:
                       $ref: "#/components/schemas/Team"
-                required:
-                  - teams
-        "401":
-          description: Missing or invalid access token
+        "401": &a6
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-        "403":
-          description: Only administrators can list teams
+        "403": &a7
+          description: Insufficient permissions.
           content:
             application/json:
               schema:
@@ -3200,7 +3961,8 @@ paths:
       tags:
         - Teams
       summary: Create a team
-      description: Only administrators can create teams. The area and selected volunteers must be active, and the leader must be in memberIds.
+      description: Creates a team with its leader and members. Requires the admin role.
+      operationId: createTeam
       security:
         - accessCookieAuth: []
       requestBody:
@@ -3211,7 +3973,7 @@ paths:
               $ref: "#/components/schemas/CreateTeamRequest"
       responses:
         "201":
-          description: Team created successfully
+          description: Team created.
           content:
             application/json:
               schema:
@@ -3219,24 +3981,16 @@ paths:
                 properties:
                   team:
                     $ref: "#/components/schemas/Team"
-                required:
-                  - team
         "400":
-          description: Invalid team details or inactive area or volunteers
+          description: Invalid request or validation error.
           content:
             application/json:
               schema:
-                oneOf:
-                  - $ref: "#/components/schemas/ValidationErrorResponse"
-                  - $ref: "#/components/schemas/ErrorResponse"
-        "401":
-          description: Missing or invalid access token
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        "403":
-          description: Only administrators can create teams
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401": *a6
+        "403": *a7
+        "404":
+          description: Requested resource not found.
           content:
             application/json:
               schema:
@@ -3245,20 +3999,23 @@ paths:
     get:
       tags:
         - Teams
-      summary: Get a team by ID
-      description: Only administrators can retrieve team details.
+      summary: Get a team
+      description: Returns a team by its UUID. Requires the admin role.
+      operationId: getTeamById
       security:
         - accessCookieAuth: []
       parameters:
-        - name: id
+        - &a8
+          name: id
           in: path
           required: true
+          description: Resource UUID.
           schema:
             type: string
             format: uuid
       responses:
         "200":
-          description: Team details
+          description: Successful response.
           content:
             application/json:
               schema:
@@ -3266,22 +4023,20 @@ paths:
                 properties:
                   team:
                     $ref: "#/components/schemas/Team"
-                required:
-                  - team
-        "401":
-          description: Missing or invalid access token
+        "401": &a9
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-        "403":
-          description: Only administrators can retrieve teams
+        "403": &a10
+          description: Insufficient permissions.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-        "404":
-          description: Team not found
+        "404": &a11
+          description: Requested resource not found.
           content:
             application/json:
               schema:
@@ -3289,17 +4044,13 @@ paths:
     patch:
       tags:
         - Teams
-      summary: Update team details
-      description: Only administrators can update team details.
+      summary: Update a team
+      description: Updates team details. Requires the admin role.
+      operationId: updateTeam
       security:
         - accessCookieAuth: []
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
+        - *a8
       requestBody:
         required: true
         content:
@@ -3308,7 +4059,7 @@ paths:
               $ref: "#/components/schemas/UpdateTeamRequest"
       responses:
         "200":
-          description: Team updated successfully
+          description: Successful response.
           content:
             application/json:
               schema:
@@ -3316,46 +4067,29 @@ paths:
                 properties:
                   team:
                     $ref: "#/components/schemas/Team"
-                required:
-                  - team
         "400":
-          description: Invalid update or inactive area or leader
+          description: Invalid request or validation error.
           content:
             application/json:
               schema:
-                oneOf:
-                  - $ref: "#/components/schemas/ValidationErrorResponse"
-                  - $ref: "#/components/schemas/ErrorResponse"
-        "401":
-          description: Missing or invalid access token
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        "403":
-          description: Only administrators can update teams
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        "404":
-          description: Team not found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401": *a9
+        "403": *a10
+        "404": *a11
   /teams/{id}/members:
     put:
       tags:
         - Teams
-      summary: Replace team members
-      description: Only administrators can replace members. The existing leader must remain a member.
+      summary: Update team members
+      description: Replaces the members of a team. The team leader must remain a member. Requires the admin role.
+      operationId: updateTeamMembers
       security:
         - accessCookieAuth: []
       parameters:
         - name: id
           in: path
           required: true
+          description: Resource UUID.
           schema:
             type: string
             format: uuid
@@ -3367,7 +4101,7 @@ paths:
               $ref: "#/components/schemas/UpdateTeamMembersRequest"
       responses:
         "200":
-          description: Team members updated successfully
+          description: Successful response.
           content:
             application/json:
               schema:
@@ -3375,32 +4109,359 @@ paths:
                 properties:
                   team:
                     $ref: "#/components/schemas/Team"
-                required:
-                  - team
         "400":
-          description: Invalid member list or inactive or invalid volunteer
+          description: Invalid request or validation error.
           content:
             application/json:
               schema:
-                oneOf:
-                  - $ref: "#/components/schemas/ValidationErrorResponse"
-                  - $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ValidationErrorResponse"
         "401":
-          description: Missing or invalid access token
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: Only administrators can update team members
+          description: Insufficient permissions.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
-          description: Team not found
+          description: Requested resource not found.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
+  /volunteers/me:
+    get:
+      tags:
+        - Volunteers
+      summary: Get my volunteer profile
+      description: Returns the authenticated field volunteer profile.
+      operationId: getMyVolunteerProfile
+      security:
+        - accessCookieAuth: []
+      responses:
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  volunteer:
+                    $ref: "#/components/schemas/VolunteerProfile"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Insufficient permissions.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Requested resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /volunteers/me/availability:
+    patch:
+      tags:
+        - Volunteers
+      summary: Update my availability
+      description: Updates the authenticated volunteer availability.
+      operationId: updateMyVolunteerAvailability
+      security:
+        - accessCookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateVolunteerAvailabilityRequest"
+      responses:
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  availability:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      availability:
+                        type: string
+                        enum:
+                          - available
+                          - unavailable
+                          - busy
+                      updatedAt:
+                        type: string
+                        format: date-time
+        "400":
+          description: Invalid request or validation error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Insufficient permissions.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Requested resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /volunteers/me/area:
+    patch:
+      tags:
+        - Volunteers
+      summary: Update my area
+      description: Changes the authenticated volunteer area.
+      operationId: updateMyVolunteerArea
+      security:
+        - accessCookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateVolunteerAreaRequest"
+      responses:
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  area:
+                    $ref: "#/components/schemas/Area"
+        "400":
+          description: Invalid request or validation error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Insufficient permissions.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Requested resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /volunteers/me/skills:
+    patch:
+      tags:
+        - Volunteers
+      summary: Update my skills
+      description: Replaces the authenticated volunteer skills.
+      operationId: updateMyVolunteerSkills
+      security:
+        - accessCookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateVolunteerSkillsRequest"
+      responses:
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  skills:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Skill"
+        "400":
+          description: Invalid request or validation error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Insufficient permissions.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Requested resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /volunteers/me/profile:
+    patch:
+      tags:
+        - Volunteers
+      summary: Update my profile
+      description: Updates the authenticated volunteer user profile.
+      operationId: updateMyVolunteerProfile
+      security:
+        - accessCookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateVolunteerProfileRequest"
+      responses:
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  profile:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      name:
+                        type: string
+                      email:
+                        type: string
+                        format: email
+                      phoneNumber:
+                        type:
+                          - string
+                          - "null"
+                    required:
+                      - id
+                      - name
+                      - email
+                      - phoneNumber
+        "400":
+          description: Invalid request or validation error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Insufficient permissions.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Requested resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /volunteers/me/deactivate:
+    post:
+      tags:
+        - Volunteers
+      summary: Deactivate my volunteer account
+      description: Deactivates the authenticated volunteer account and removes its refresh tokens.
+      operationId: deactivateMyVolunteerAccount
+      security:
+        - accessCookieAuth: []
+      responses:
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  account:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      isActive:
+                        type: boolean
+                      deactivatedAt:
+                        type: string
+                        format: date-time
+                    required:
+                      - id
+                      - isActive
+                      - deactivatedAt
+        "400":
+          description: Invalid request or validation error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Insufficient permissions.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Requested resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
