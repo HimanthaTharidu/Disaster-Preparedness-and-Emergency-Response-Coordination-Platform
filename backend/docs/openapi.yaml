@@ -2,8 +2,7 @@ openapi: 3.1.0
 info:
   title: Disaster Preparedness and Emergency Response Coordination API
   version: 1.0.0
-  description: API for authentication, disaster incidents, emergency shelters,
-    resources, depots, volunteer coordination, teams, and tasks.
+  description: API for authentication, disaster incidents, emergency shelters, resources, depots, volunteer coordination, teams, and tasks.
 servers:
   - url: http://localhost:3000
     description: Local development server
@@ -154,7 +153,7 @@ components:
             - low
         status:
           type: string
-          enum: &id001
+          enum: &a1
             - reported
             - new
             - verified
@@ -211,7 +210,7 @@ components:
             - low
         status:
           type: string
-          enum: *id001
+          enum: *a1
           default: reported
           description: Optional. Defaults to reported when omitted.
         place:
@@ -262,7 +261,7 @@ components:
             - low
         status:
           type: string
-          enum: *id001
+          enum: *a1
         place:
           type: string
           minLength: 1
@@ -774,12 +773,7 @@ components:
         - resourceId
         - type
         - quantity
-      description: >-
-        For received movements, provide toDepotId only. For distributed
-        movements, provide fromDepotId only. For transferred movements, provide
-        both different depot IDs. For adjustments, provide exactly one depot ID.
-        toDepotId increases stock and fromDepotId decreases stock.
-
+      description: For received movements, provide toDepotId only. For distributed movements, provide fromDepotId only. For transferred movements, provide both different depot IDs. For adjustments, provide exactly one depot ID. toDepotId increases stock and fromDepotId decreases stock.
     HazardType:
       type: object
       properties:
@@ -821,7 +815,7 @@ components:
           type: string
           minLength: 2
           maxLength: 100
-          pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+          pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
         description:
           type: string
           maxLength: 1000
@@ -840,7 +834,7 @@ components:
           type: string
           minLength: 2
           maxLength: 100
-          pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+          pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
         description:
           type:
             - string
@@ -1127,10 +1121,13 @@ components:
           format: uuid
         name:
           type: string
+          minLength: 2
+          maxLength: 100
         description:
           type:
             - string
             - "null"
+          maxLength: 500
         areaId:
           type: string
           format: uuid
@@ -1149,37 +1146,43 @@ components:
           type: string
           format: date-time
         area:
-          $ref: "#/components/schemas/Area"
+          oneOf:
+            - $ref: "#/components/schemas/AreaSummary"
+            - $ref: "#/components/schemas/Area"
         leader:
-          type: object
-          properties:
-            id:
-              type: string
-              format: uuid
-            user:
-              $ref: "#/components/schemas/UserSummary"
+          oneOf:
+            - $ref: "#/components/schemas/TeamVolunteer"
+            - type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                user:
+                  $ref: "#/components/schemas/UserSummary"
         members:
           type: array
           items:
-            type: object
-            properties:
-              teamId:
-                type: string
-                format: uuid
-              volunteerId:
-                type: string
-                format: uuid
-              joinedAt:
-                type: string
-                format: date-time
-              volunteer:
-                type: object
+            oneOf:
+              - $ref: "#/components/schemas/TeamMember"
+              - type: object
                 properties:
-                  id:
+                  teamId:
                     type: string
                     format: uuid
-                  user:
-                    $ref: "#/components/schemas/UserSummary"
+                  volunteerId:
+                    type: string
+                    format: uuid
+                  joinedAt:
+                    type: string
+                    format: date-time
+                  volunteer:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      user:
+                        $ref: "#/components/schemas/UserSummary"
       required:
         - id
         - name
@@ -1188,6 +1191,9 @@ components:
         - status
         - createdAt
         - updatedAt
+        - area
+        - leader
+        - members
     CreateTeamRequest:
       type: object
       properties:
@@ -1217,6 +1223,7 @@ components:
         - areaId
         - leaderId
         - memberIds
+      description: The leader must be included in memberIds.
     UpdateTeamRequest:
       type: object
       properties:
@@ -1254,6 +1261,7 @@ components:
             format: uuid
       required:
         - memberIds
+      description: The existing team leader must remain included in memberIds.
     VolunteerProfile:
       type: object
       properties:
@@ -1369,6 +1377,104 @@ components:
         - id
         - name
         - email
+    AreaSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type:
+            - string
+            - "null"
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - isActive
+        - createdAt
+        - updatedAt
+    TeamUserSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+      required:
+        - id
+        - name
+        - email
+    TeamVolunteer:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        areaId:
+          type: string
+          format: uuid
+        availability:
+          type: string
+          enum:
+            - available
+            - unavailable
+            - busy
+        profilePhotoUrl:
+          type:
+            - string
+            - "null"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        user:
+          $ref: "#/components/schemas/TeamUserSummary"
+      required:
+        - id
+        - userId
+        - areaId
+        - availability
+        - createdAt
+        - updatedAt
+        - user
+    TeamMember:
+      type: object
+      properties:
+        teamId:
+          type: string
+          format: uuid
+        volunteerId:
+          type: string
+          format: uuid
+        joinedAt:
+          type: string
+          format: date-time
+        volunteer:
+          $ref: "#/components/schemas/TeamVolunteer"
+      required:
+        - teamId
+        - volunteerId
+        - joinedAt
+        - volunteer
 paths:
   /health:
     get:
@@ -1457,8 +1563,7 @@ paths:
       tags:
         - Authentication
       summary: Exchange a refresh token for a new token pair
-      description: Refresh tokens are single-use; a successful request invalidates the
-        submitted token.
+      description: Refresh tokens are single-use; a successful request invalidates the submitted token.
       security:
         - refreshCookieAuth: []
       responses:
@@ -1526,7 +1631,7 @@ paths:
           required: false
           schema:
             type: string
-            enum: *id001
+            enum: *a1
         - name: priority
           in: query
           required: false
@@ -1568,9 +1673,7 @@ paths:
       tags:
         - Incidents
       summary: Create a new incident
-      description: Only Admin and Operator users can create incidents. If status is
-        omitted, it defaults to reported. The reporting time is generated by the
-        server.
+      description: Only Admin and Operator users can create incidents. If status is omitted, it defaults to reported. The reporting time is generated by the server.
       security:
         - accessCookieAuth: []
       requestBody:
@@ -1654,8 +1757,7 @@ paths:
       tags:
         - Incidents
       summary: Update an existing incident
-      description: Only Admin and Operator users can update incidents. At least one
-        field must be provided.
+      description: Only Admin and Operator users can update incidents. At least one field must be provided.
       security:
         - accessCookieAuth: []
       parameters:
@@ -2383,8 +2485,7 @@ paths:
       tags:
         - Inventory
       summary: List inventory records
-      description: Available to all authenticated users. Supports optional resourceId
-        and depotId filters.
+      description: Available to all authenticated users. Supports optional resourceId and depotId filters.
       security:
         - accessCookieAuth: []
       parameters:
@@ -2585,8 +2686,7 @@ paths:
       tags:
         - Resource Requests
       summary: List resource requests
-      description: Field users can view only their own requests. Operator and Admin
-        users can view all requests.
+      description: Field users can view only their own requests. Operator and Admin users can view all requests.
       security:
         - accessCookieAuth: []
       responses:
@@ -2614,8 +2714,7 @@ paths:
       tags:
         - Resource Requests
       summary: Submit a resource request
-      description: Any authenticated user can submit a request. The requesting user is
-        taken from the access token.
+      description: Any authenticated user can submit a request. The requesting user is taken from the access token.
       security:
         - accessCookieAuth: []
       requestBody:
@@ -2663,8 +2762,7 @@ paths:
       tags:
         - Resource Requests
       summary: Get a resource request by ID
-      description: Field users can view only their own requests. Operator and Admin
-        users can view any request.
+      description: Field users can view only their own requests. Operator and Admin users can view any request.
       security:
         - accessCookieAuth: []
       parameters:
@@ -2765,8 +2863,7 @@ paths:
       tags:
         - Resource Requests
       summary: Update resource request status
-      description: Only Operator and Admin users can approve, reject, or cancel a
-        request. Fulfillment is handled through stock movement operations.
+      description: Only Operator and Admin users can approve, reject, or cancel a request. Fulfillment is handled through stock movement operations.
       security:
         - accessCookieAuth: []
       parameters:
@@ -2850,10 +2947,8 @@ paths:
       tags:
         - Stock Movements
       summary: Create a stock movement
-      description: >
-        Only Operator and Admin users can record stock movements. Inventory
-        quantities are updated in the same database transaction as the movement
-        record. A movement that would reduce stock below zero is rejected.
+      description: |
+        Only Operator and Admin users can record stock movements. Inventory quantities are updated in the same database transaction as the movement record. A movement that would reduce stock below zero is rejected.
       security:
         - accessCookieAuth: []
       requestBody:
@@ -2961,9 +3056,8 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
       operationId: getStockMovementById
-
   /hazards:
     get:
       tags:
@@ -2985,7 +3079,9 @@ paths:
           required: false
           schema:
             type: string
-            enum: [ "true", "false" ]
+            enum:
+              - "true"
+              - "false"
       responses:
         "200":
           description: Hazard types retrieved successfully
@@ -3061,7 +3157,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
       operationId: createHazardType
-
   /hazards/{id}:
     get:
       tags:
@@ -3167,8 +3262,7 @@ paths:
       tags:
         - Hazard Types
       summary: Delete a hazard type
-      description: Only Admin users can delete hazard types. A hazard type referenced
-        by incidents or notices cannot be deleted.
+      description: Only Admin users can delete hazard types. A hazard type referenced by incidents or notices cannot be deleted.
       security:
         - accessCookieAuth: []
       parameters:
@@ -3213,7 +3307,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
       operationId: deleteHazardType
-
   /hazards/{id}/status:
     patch:
       tags:
@@ -3553,12 +3646,39 @@ paths:
                     type: array
                     items:
                       $ref: "#/components/schemas/Task"
-        "401": &a1
+        "401": &a2
           description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - pending
+              - in_progress
+              - completed
+              - cancelled
+        - name: priority
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - low
+              - medium
+              - high
+              - critical
+        - name: areaId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
     post:
       tags:
         - Tasks
@@ -3591,7 +3711,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ValidationErrorResponse"
-        "401": *a1
+        "401": *a2
         "403":
           description: Insufficient permissions.
           content:
@@ -3614,7 +3734,7 @@ paths:
       security:
         - accessCookieAuth: []
       parameters:
-        - &a1
+        - &a3
           name: id
           in: path
           required: true
@@ -3632,13 +3752,13 @@ paths:
                 properties:
                   data:
                     $ref: "#/components/schemas/Task"
-        "401": &a2
+        "401": &a4
           description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-        "404": &a3
+        "404": &a5
           description: Requested resource not found.
           content:
             application/json:
@@ -3653,7 +3773,7 @@ paths:
       security:
         - accessCookieAuth: []
       parameters:
-        - *a1
+        - *a3
       requestBody:
         required: true
         content:
@@ -3678,14 +3798,14 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ValidationErrorResponse"
-        "401": *a2
+        "401": *a4
         "403":
           description: Insufficient permissions.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-        "404": *a3
+        "404": *a5
   /tasks/{id}/teams:
     put:
       tags:
@@ -3750,8 +3870,7 @@ paths:
       tags:
         - Tasks
       summary: Update task status
-      description: Updates task status. Allowed for admins or active volunteers
-        belonging to an active team assigned to the task.
+      description: Updates task status. Allowed for admins or active volunteers belonging to an active team assigned to the task.
       operationId: updateTaskStatus
       security:
         - accessCookieAuth: []
@@ -3826,13 +3945,13 @@ paths:
                     type: array
                     items:
                       $ref: "#/components/schemas/Team"
-        "401": &a1
+        "401": &a6
           description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-        "403": &a2
+        "403": &a7
           description: Insufficient permissions.
           content:
             application/json:
@@ -3868,8 +3987,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ValidationErrorResponse"
-        "401": *a1
-        "403": *a2
+        "401": *a6
+        "403": *a7
         "404":
           description: Requested resource not found.
           content:
@@ -3886,7 +4005,7 @@ paths:
       security:
         - accessCookieAuth: []
       parameters:
-        - &a1
+        - &a8
           name: id
           in: path
           required: true
@@ -3904,19 +4023,19 @@ paths:
                 properties:
                   team:
                     $ref: "#/components/schemas/Team"
-        "401": &a2
+        "401": &a9
           description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-        "403": &a3
+        "403": &a10
           description: Insufficient permissions.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-        "404": &a4
+        "404": &a11
           description: Requested resource not found.
           content:
             application/json:
@@ -3931,7 +4050,7 @@ paths:
       security:
         - accessCookieAuth: []
       parameters:
-        - *a1
+        - *a8
       requestBody:
         required: true
         content:
@@ -3954,16 +4073,15 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ValidationErrorResponse"
-        "401": *a2
-        "403": *a3
-        "404": *a4
+        "401": *a9
+        "403": *a10
+        "404": *a11
   /teams/{id}/members:
     put:
       tags:
         - Teams
       summary: Update team members
-      description: Replaces the members of a team. The team leader must remain a
-        member. Requires the admin role.
+      description: Replaces the members of a team. The team leader must remain a member. Requires the admin role.
       operationId: updateTeamMembers
       security:
         - accessCookieAuth: []
@@ -4294,8 +4412,7 @@ paths:
       tags:
         - Volunteers
       summary: Deactivate my volunteer account
-      description: Deactivates the authenticated volunteer account and removes its
-        refresh tokens.
+      description: Deactivates the authenticated volunteer account and removes its refresh tokens.
       operationId: deactivateMyVolunteerAccount
       security:
         - accessCookieAuth: []

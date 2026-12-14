@@ -1,0 +1,18 @@
+[
+  {
+    "id": "e1000000-0000-4000-8000-000000000001",
+    "name": "Rescue Team B",
+    "description": "Water and field rescue response",
+    "areaId": "a2222222-2222-4222-8222-222222222201",
+    "leaderId": "d1000000-0000-4000-8000-000000000001",
+    "status": "active"
+  },
+  {
+    "id": "e1000000-0000-4000-8000-000000000002",
+    "name": "Medical Team A",
+    "description": "First aid and medical support",
+    "areaId": "a1000000-0000-4000-8000-000000000002",
+    "leaderId": "d1000000-0000-4000-8000-000000000003",
+    "status": "active"
+  }
+]

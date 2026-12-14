@@ -69,3 +69,8 @@ export async function deactivateMyAccount(req, res) {
     account: result,
   });
 }
+
+export async function getAllVolunteers(req, res) {
+  const volunteers = await volunteersService.getAllVolunteers();
+  res.status(200).json({ volunteers });
+}

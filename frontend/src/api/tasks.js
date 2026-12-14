@@ -72,3 +72,23 @@ export async function getTaskById(taskId) {
 
   return response.data.data;
 }
+
+export async function replaceTaskTeams(taskId, teamIds) {
+  try {
+    const response = await requestAuthenticated(
+      `/tasks/${encodeURIComponent(taskId)}/teams`,
+      {
+        method: "PUT",
+        data: { teamIds },
+      }
+    );
+
+    return response.data.data;
+  } catch (error) {
+    throw new Error(
+      error.response?.data?.error ||
+        error.message ||
+        "Unable to assign the team."
+    );
+  }
+}

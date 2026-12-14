@@ -72,8 +72,6 @@ app.use('/teams', teamsRoute);
 app.use('/volunteers', volunteersRoute);
 app.use('/areas', areasRoute);
 app.use('/skills', skillsRoute);
-
-
 app.use(notFound);
 app.use(errorHandler);
 

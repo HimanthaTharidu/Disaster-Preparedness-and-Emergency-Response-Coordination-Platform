@@ -106,3 +106,22 @@ export const deactivateAccount = (userId) =>
 
     return user;
   });
+
+  export const findAllActive = () =>
+  prisma.volunteer.findMany({
+    where: {
+      user: { isActive: true },
+    },
+    orderBy: { createdAt: "desc" },
+    include: {
+      user: {
+        select: { id: true, name: true, email: true },
+      },
+      area: {
+        select: { id: true, name: true },
+      },
+      skills: {
+        include: { skill: true },
+      },
+    },
+  });
