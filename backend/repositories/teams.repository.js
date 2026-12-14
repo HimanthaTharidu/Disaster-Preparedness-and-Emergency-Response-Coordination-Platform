@@ -1,5 +1,4 @@
-
-import { prisma } from '../db/prisma.js';
+import { prisma } from "../db/prisma.js";
 
 export const create = (data) =>
   prisma.team.create({
@@ -38,6 +37,11 @@ export const create = (data) =>
                   email: true,
                 },
               },
+              skills: {
+                include: {
+                  skill: true,
+                },
+              },
             },
           },
         },
@@ -45,10 +49,10 @@ export const create = (data) =>
     },
   });
 
-  export const findAll = () =>
+export const findAll = () =>
   prisma.team.findMany({
     orderBy: {
-      createdAt: 'desc',
+      createdAt: "desc",
     },
     include: {
       area: true,
@@ -74,6 +78,11 @@ export const create = (data) =>
                   email: true,
                 },
               },
+              skills: {
+                include: {
+                  skill: true,
+                },
+              },
             },
           },
         },
@@ -81,7 +90,7 @@ export const create = (data) =>
     },
   });
 
-  export const findById = (id) =>
+export const findById = (id) =>
   prisma.team.findUnique({
     where: {
       id,
@@ -110,6 +119,11 @@ export const create = (data) =>
                   email: true,
                 },
               },
+              skills: {
+                include: {
+                  skill: true,
+                },
+              },
             },
           },
         },
@@ -117,7 +131,7 @@ export const create = (data) =>
     },
   });
 
-  export const update = (id, data) =>
+export const update = (id, data) =>
   prisma.team.update({
     where: { id },
     data: {
@@ -153,6 +167,11 @@ export const create = (data) =>
                   email: true,
                 },
               },
+              skills: {
+                include: {
+                  skill: true,
+                },
+              },
             },
           },
         },
@@ -160,7 +179,7 @@ export const create = (data) =>
     },
   });
 
-  export const updateMembers = (id, memberIds) =>
+export const updateMembers = (id, memberIds) =>
   prisma.team.update({
     where: { id },
     data: {
@@ -193,6 +212,11 @@ export const create = (data) =>
                   id: true,
                   name: true,
                   email: true,
+                },
+              },
+              skills: {
+                include: {
+                  skill: true,
                 },
               },
             },

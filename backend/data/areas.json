@@ -2,7 +2,13 @@
   {
     "id": "a2222222-2222-4222-8222-222222222201",
     "name": "Kuruwita",
-    "description": "Kuruwita emergency response area",
+    "description": "Kuruwita operational area",
+    "isActive": true
+  },
+  {
+    "id": "a1000000-0000-4000-8000-000000000002",
+    "name": "Ratnapura",
+    "description": "Ratnapura operational area",
     "isActive": true
   }
 ]

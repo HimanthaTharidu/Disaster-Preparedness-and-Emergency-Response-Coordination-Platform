@@ -8,6 +8,7 @@ import {
   updateMySkills,
   updateMyProfile,
   deactivateMyAccount,
+  getAllVolunteers,
 } from '../controllers/volunteers.controller.js';
 
 import {
@@ -66,6 +67,13 @@ router.post(
   requireAuth,
   requireRole('field'),
   deactivateMyAccount
+);
+
+router.get(
+  "/",
+  requireAuth,
+  requireRole("admin"),
+  getAllVolunteers
 );
 
 export default router;

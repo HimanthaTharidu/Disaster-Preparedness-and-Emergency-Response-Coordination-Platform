@@ -116,3 +116,7 @@ export async function deactivateMyAccount(userId) {
 
   return volunteersRepository.deactivateAccount(userId);
 }
+
+export async function getAllVolunteers() {
+  return volunteersRepository.findAllActive();
+}

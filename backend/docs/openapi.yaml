@@ -18,6 +18,7 @@ tags:
 - name: Resource Requests
 - name: Stock Movements
 - name: Tasks
+- name: Teams
 components:
   securitySchemes:
     accessCookieAuth:
@@ -774,6 +775,223 @@ components:
         provide exactly one depot ID. toDepotId increases stock and fromDepotId decreases stock.
 
         '
+    AreaSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type:
+            - string
+            - "null"
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - isActive
+        - createdAt
+        - updatedAt
+    TeamUserSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+      required:
+        - id
+        - name
+        - email
+    TeamVolunteer:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        areaId:
+          type: string
+          format: uuid
+        availability:
+          type: string
+          enum:
+            - available
+            - unavailable
+            - busy
+        profilePhotoUrl:
+          type:
+            - string
+            - "null"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        user:
+          $ref: "#/components/schemas/TeamUserSummary"
+      required:
+        - id
+        - userId
+        - areaId
+        - availability
+        - createdAt
+        - updatedAt
+        - user
+    TeamMember:
+      type: object
+      properties:
+        teamId:
+          type: string
+          format: uuid
+        volunteerId:
+          type: string
+          format: uuid
+        joinedAt:
+          type: string
+          format: date-time
+        volunteer:
+          $ref: "#/components/schemas/TeamVolunteer"
+      required:
+        - teamId
+        - volunteerId
+        - joinedAt
+        - volunteer
+    Team:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+        description:
+          type:
+            - string
+            - "null"
+          maxLength: 500
+        areaId:
+          type: string
+          format: uuid
+        leaderId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        area:
+          $ref: "#/components/schemas/AreaSummary"
+        leader:
+          $ref: "#/components/schemas/TeamVolunteer"
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/TeamMember"
+      required:
+        - id
+        - name
+        - areaId
+        - leaderId
+        - status
+        - createdAt
+        - updatedAt
+        - area
+        - leader
+        - members
+    CreateTeamRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 500
+        areaId:
+          type: string
+          format: uuid
+        leaderId:
+          type: string
+          format: uuid
+        memberIds:
+          type: array
+          minItems: 1
+          maxItems: 100
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
+      required:
+        - name
+        - areaId
+        - leaderId
+        - memberIds
+      description: The leader must be included in memberIds.
+    UpdateTeamRequest:
+      type: object
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+        description:
+          type:
+            - string
+            - "null"
+          maxLength: 500
+        areaId:
+          type: string
+          format: uuid
+        leaderId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+    UpdateTeamMembersRequest:
+      type: object
+      properties:
+        memberIds:
+          type: array
+          minItems: 1
+          maxItems: 100
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
+      required:
+        - memberIds
+      description: The existing team leader must remain included in memberIds.
 paths:
   /health:
     get:
@@ -2940,6 +3158,247 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
           description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /teams:
+    get:
+      tags:
+        - Teams
+      summary: List teams
+      description: Only administrators can list teams.
+      security:
+        - accessCookieAuth: []
+      responses:
+        "200":
+          description: Team list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  teams:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Team"
+                required:
+                  - teams
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Only administrators can list teams
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      tags:
+        - Teams
+      summary: Create a team
+      description: Only administrators can create teams. The area and selected volunteers must be active, and the leader must be in memberIds.
+      security:
+        - accessCookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTeamRequest"
+      responses:
+        "201":
+          description: Team created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  team:
+                    $ref: "#/components/schemas/Team"
+                required:
+                  - team
+        "400":
+          description: Invalid team details or inactive area or volunteers
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/ValidationErrorResponse"
+                  - $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Only administrators can create teams
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /teams/{id}:
+    get:
+      tags:
+        - Teams
+      summary: Get a team by ID
+      description: Only administrators can retrieve team details.
+      security:
+        - accessCookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Team details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  team:
+                    $ref: "#/components/schemas/Team"
+                required:
+                  - team
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Only administrators can retrieve teams
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Team not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      tags:
+        - Teams
+      summary: Update team details
+      description: Only administrators can update team details.
+      security:
+        - accessCookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTeamRequest"
+      responses:
+        "200":
+          description: Team updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  team:
+                    $ref: "#/components/schemas/Team"
+                required:
+                  - team
+        "400":
+          description: Invalid update or inactive area or leader
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/ValidationErrorResponse"
+                  - $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Only administrators can update teams
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Team not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /teams/{id}/members:
+    put:
+      tags:
+        - Teams
+      summary: Replace team members
+      description: Only administrators can replace members. The existing leader must remain a member.
+      security:
+        - accessCookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTeamMembersRequest"
+      responses:
+        "200":
+          description: Team members updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  team:
+                    $ref: "#/components/schemas/Team"
+                required:
+                  - team
+        "400":
+          description: Invalid member list or inactive or invalid volunteer
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/ValidationErrorResponse"
+                  - $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Only administrators can update team members
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Team not found
           content:
             application/json:
               schema:

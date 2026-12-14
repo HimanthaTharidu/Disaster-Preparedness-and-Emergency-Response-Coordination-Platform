@@ -14,6 +14,8 @@ import stockMovementsRoute from './routes/stock-movements.route.js';
 import taskRoute from './routes/task.route.js'
 import areaRoute from './routes/areas.route.js';
 import teamsRoute from './routes/teams.route.js';
+import skillsRoute from './routes/skills.route.js';
+import VolunteersRoute from './routes/volunteers.route.js';
 import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import swaggerUi from 'swagger-ui-express';
@@ -52,7 +54,9 @@ app.use('/stock-movements', stockMovementsRoute);
 app.use('/notices', noticesRoute);
 app.use('/tasks', taskRoute);
 app.use('/areas', areaRoute);
-app.use('/teams', teamsRoute)
+app.use('/teams', teamsRoute);
+app.use('/skills', skillsRoute);
+app.use('/volunteers', VolunteersRoute)
 app.use(notFound);
 app.use(errorHandler);
 
