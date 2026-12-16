@@ -19,5 +19,33 @@
     "email": "field@dpercp.test",
     "role": "field",
     "password": "ChangeMe123!"
+  },
+  {
+    "id": "b1000000-0000-4000-8000-000000000002",
+    "name": "Nimal Perera",
+    "email": "nimal@dpercp.test",
+    "role": "field",
+    "password": "ChangeMe123!"
+  },
+  {
+    "id": "b1000000-0000-4000-8000-000000000003",
+    "name": "Kasun De Silva",
+    "email": "kasun@dpercp.test",
+    "role": "field",
+    "password": "ChangeMe123!"
+  },
+  {
+    "id": "b1000000-0000-4000-8000-000000000004",
+    "name": "Ishara Wijesinghe",
+    "email": "ishara@dpercp.test",
+    "role": "field",
+    "password": "ChangeMe123!"
+  },
+  {
+    "id": "b1000000-0000-4000-8000-000000000005",
+    "name": "Amara Fernando",
+    "email": "amara@dpercp.test",
+    "role": "field",
+    "password": "ChangeMe123!"
   }
 ]

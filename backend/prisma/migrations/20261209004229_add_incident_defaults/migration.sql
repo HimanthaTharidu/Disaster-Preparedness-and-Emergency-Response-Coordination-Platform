@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Incident" ALTER COLUMN "reportedAt" SET DEFAULT CURRENT_TIMESTAMP,
+ALTER COLUMN "status" SET DEFAULT 'reported';

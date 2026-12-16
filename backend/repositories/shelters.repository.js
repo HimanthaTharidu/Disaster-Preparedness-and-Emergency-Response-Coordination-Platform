@@ -1,5 +1,25 @@
-import { readFileSync } from 'node:fs';
+import { prisma } from '../db/prisma.js';
 
-const shelters = JSON.parse(readFileSync(new URL('../data/shelters.json', import.meta.url)));
+export const list = ({ status } = {}) =>
+  prisma.shelter.findMany({
+    where: {
+      ...(status ? { status } : {}),
+    },
+    orderBy: { name: 'asc' },
+  });
 
-export const list = () => shelters;
+export const findById = (id) =>
+  prisma.shelter.findUnique({
+    where: { id },
+  });
+
+export const create = (data) =>
+  prisma.shelter.create({
+    data,
+  });
+
+export const update = (id, data) =>
+  prisma.shelter.update({
+    where: { id },
+    data,
+  });

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "f2222222-2222-4222-8222-222222222201",
+    "title": "Check flood warning sirens",
+    "description": "Inspect and test warning sirens in the assigned area.",
+    "areaId": "a2222222-2222-4222-8222-222222222201",
+    "status": "pending",
+    "priority": "high",
+    "dueDate": "2027-01-15T12:00:00.000Z",
+    "createdById": "3b55bbfa-afcc-49e8-a3a8-8a6c024b89a5"
+  },
+  {
+    "id": "f2222222-2222-4222-8222-222222222202",
+    "title": "Deliver emergency water supplies",
+    "description": "Deliver bottled water to designated distribution points.",
+    "areaId": "a2222222-2222-4222-8222-222222222201",
+    "status": "in_progress",
+    "priority": "critical",
+    "dueDate": "2027-01-16T12:00:00.000Z",
+    "createdById": "3b55bbfa-afcc-49e8-a3a8-8a6c024b89a5"
+  },
+  {
+    "id": "f2222222-2222-4222-8222-222222222203",
+    "title": "Verify temporary shelter capacity",
+    "description": "Confirm available beds, sanitation, and accessibility.",
+    "areaId": "a2222222-2222-4222-8222-222222222201",
+    "status": "pending",
+    "priority": "medium",
+    "dueDate": "2027-01-18T12:00:00.000Z",
+    "createdById": "3b55bbfa-afcc-49e8-a3a8-8a6c024b89a5"
+  },
+  {
+    "id": "f2222222-2222-4222-8222-222222222204",
+    "title": "Clear access route to clinic",
+    "description": "Report and coordinate removal of debris along the route.",
+    "areaId": "a2222222-2222-4222-8222-222222222201",
+    "status": "completed",
+    "priority": "high",
+    "dueDate": "2027-01-12T12:00:00.000Z",
+    "createdById": "3b55bbfa-afcc-49e8-a3a8-8a6c024b89a5"
+  },
+  {
+    "id": "f2222222-2222-4222-8222-222222222205",
+    "title": "Update household needs list",
+    "description": "Collect and submit current priority needs from residents.",
+    "areaId": "a2222222-2222-4222-8222-222222222201",
+    "status": "pending",
+    "priority": "low",
+    "dueDate": "2027-01-20T12:00:00.000Z",
+    "createdById": "3b55bbfa-afcc-49e8-a3a8-8a6c024b89a5"
+  }
+]

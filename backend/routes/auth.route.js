@@ -1,13 +1,15 @@
 import { Router } from 'express';
-import { login, refresh, logout, me } from '../controllers/auth.controller.js';
+import { login, register, refresh, logout, me } from '../controllers/auth.controller.js';
 import { validate } from '../middleware/validate.js';
 import { requireAuth } from '../middleware/auth.js';
-import { loginSchema, refreshSchema } from '../schemas/auth.schema.js';
+import { requireTrustedOrigin } from '../middleware/requireTrustedOrigin.js';
+import { loginSchema, registerSchema } from '../schemas/auth.schema.js';
 
 const router = Router();
-router.post('/login', validate(loginSchema), login);
-router.post('/refresh', validate(refreshSchema), refresh);
-router.post('/logout', validate(refreshSchema), logout);
+router.post('/register', requireTrustedOrigin, validate(registerSchema), register);
+router.post('/login', requireTrustedOrigin, validate(loginSchema), login);
+router.post('/refresh', requireTrustedOrigin, refresh);
+router.post('/logout', requireTrustedOrigin, logout);
 router.get('/me', requireAuth, me);
 
 export default router;

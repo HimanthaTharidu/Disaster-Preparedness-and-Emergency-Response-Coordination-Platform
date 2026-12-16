@@ -1,0 +1,26 @@
+[
+  {
+    "id": "c1000000-0000-4000-8000-000000000001",
+    "name": "First aid",
+    "description": "Basic emergency medical support",
+    "isActive": true
+  },
+  {
+    "id": "c1000000-0000-4000-8000-000000000002",
+    "name": "Swimming",
+    "description": "Water safety and rescue support",
+    "isActive": true
+  },
+  {
+    "id": "c1000000-0000-4000-8000-000000000003",
+    "name": "Driving",
+    "description": "Can drive response vehicles",
+    "isActive": true
+  },
+  {
+    "id": "c1000000-0000-4000-8000-000000000004",
+    "name": "Radio communications",
+    "description": "Can operate emergency radio equipment",
+    "isActive": true
+  }
+]
