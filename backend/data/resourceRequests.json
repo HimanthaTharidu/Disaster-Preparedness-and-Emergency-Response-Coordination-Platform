@@ -1,0 +1,6 @@
+[
+  { "id": "f4000000-0000-4000-8000-000000000001", "requestedById": "89930ea0-6d83-47cc-b5c1-6e4d5a5f1b54", "destination": "Camp 3, Kuruwita", "status": "pending", "notes": "Urgent request for families displaced by flooding.", "requestedAt": "2026-12-15T08:30:00.000Z", "updatedAt": "2026-12-15T08:30:00.000Z" },
+  { "id": "f4000000-0000-4000-8000-000000000002", "requestedById": "b1000000-0000-4000-8000-000000000002", "destination": "Kalawana field point", "status": "pending", "notes": "Needed to power the temporary response station.", "requestedAt": "2026-12-15T09:15:00.000Z", "updatedAt": "2026-12-15T09:15:00.000Z" },
+  { "id": "f4000000-0000-4000-8000-000000000003", "requestedById": "b1000000-0000-4000-8000-000000000004", "destination": "Pelmadulla community centre", "status": "pending", "notes": "For household drinking water distribution.", "requestedAt": "2026-12-15T10:05:00.000Z", "updatedAt": "2026-12-15T10:05:00.000Z" },
+  { "id": "f4000000-0000-4000-8000-000000000004", "requestedById": "b1000000-0000-4000-8000-000000000003", "destination": "Ratnapura Community Centre", "status": "approved", "notes": "Routine first-aid restock.", "requestedAt": "2026-12-14T07:00:00.000Z", "updatedAt": "2026-12-14T11:00:00.000Z" }
+]

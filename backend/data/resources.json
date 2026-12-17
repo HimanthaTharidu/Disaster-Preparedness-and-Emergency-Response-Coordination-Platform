@@ -1,0 +1,8 @@
+[
+  { "id": "f1000000-0000-4000-8000-000000000001", "name": "Drinking water", "category": "Water and food", "unit": "L", "description": "Potable water for emergency distribution." },
+  { "id": "f1000000-0000-4000-8000-000000000002", "name": "Food packs", "category": "Water and food", "unit": "packs", "description": "Ready-to-eat emergency food packs." },
+  { "id": "f1000000-0000-4000-8000-000000000003", "name": "Blankets", "category": "Shelter", "unit": "units", "description": "Thermal blankets for displaced households." },
+  { "id": "f1000000-0000-4000-8000-000000000004", "name": "Medical kits", "category": "Medical", "unit": "kits", "description": "First-aid and basic medical supply kits." },
+  { "id": "f1000000-0000-4000-8000-000000000005", "name": "Generators", "category": "Equipment", "unit": "units", "description": "Portable generators for emergency sites." },
+  { "id": "f1000000-0000-4000-8000-000000000006", "name": "Water bottles", "category": "Water and food", "unit": "bottles", "description": "Sealed bottled drinking water." }
+]

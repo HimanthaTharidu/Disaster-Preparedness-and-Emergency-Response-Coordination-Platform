@@ -1,0 +1,36 @@
+[
+  {
+    "id": "f6000000-0000-4000-8000-000000000001",
+    "hazard": "Flood",
+    "severity": "warning",
+    "areas": ["Kuruwita", "Ratnapura"],
+    "translations": {
+      "en": { "title": "River levels rising", "body": "Residents in low-lying areas should prepare to move to a safe location if instructed." },
+      "si": { "title": "ගංගා ජල මට්ටම ඉහළ යයි", "body": "දැනුම් දුනහොත් පහත්බිම්වල ජනතාව ආරක්ෂිත ස්ථානයකට යාමට සූදානම් වන්න." }
+    },
+    "status": "approved",
+    "createdById": "e1797cbd-89ba-4ec9-916a-5c80844992ed",
+    "approvedById": "3b55bbfa-afcc-49e8-a3a8-8a6c024b89a5",
+    "createdAt": "2026-12-14T06:00:00.000Z",
+    "updatedAt": "2026-12-14T07:00:00.000Z",
+    "submittedAt": "2026-12-14T06:20:00.000Z",
+    "approvedAt": "2026-12-14T07:00:00.000Z"
+  },
+  {
+    "id": "f6000000-0000-4000-8000-000000000002",
+    "hazard": "Landslide",
+    "severity": "advisory",
+    "areas": ["Ratnapura"],
+    "translations": {
+      "en": { "title": "Use caution on hillside roads", "body": "Heavy rain may cause loose soil and debris. Avoid unnecessary travel near steep slopes." },
+      "ta": { "title": "மலைப்பாதைகளில் கவனமாக இருங்கள்", "body": "கனமழையால் மண் மற்றும் கற்கள் சரியலாம். செங்குத்தான சரிவுகளுக்கு அருகில் தேவையற்ற பயணத்தைத் தவிர்க்கவும்." }
+    },
+    "status": "pending",
+    "createdById": "e1797cbd-89ba-4ec9-916a-5c80844992ed",
+    "approvedById": null,
+    "createdAt": "2026-12-15T05:30:00.000Z",
+    "updatedAt": "2026-12-15T05:30:00.000Z",
+    "submittedAt": "2026-12-15T05:45:00.000Z",
+    "approvedAt": null
+  }
+]
