@@ -1,0 +1,5 @@
+[
+  { "id": "f2000000-0000-4000-8000-000000000001", "name": "Kuruwita Central Depot", "location": "Kuruwita", "lat": 6.7833, "lng": 80.3667 },
+  { "id": "f2000000-0000-4000-8000-000000000002", "name": "Ratnapura District Store", "location": "Ratnapura", "lat": 6.6828, "lng": 80.3992 },
+  { "id": "f2000000-0000-4000-8000-000000000003", "name": "Pelmadulla Supply Point", "location": "Pelmadulla", "lat": 6.6167, "lng": 80.5000 }
+]

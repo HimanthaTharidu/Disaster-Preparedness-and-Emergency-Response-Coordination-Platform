@@ -1,0 +1,10 @@
+[
+  { "id": "f7000000-0000-4000-8000-000000000001", "name": "Flood", "slug": "flood", "description": "Flooding caused by heavy rainfall, overflowing rivers, or coastal inundation.", "isActive": true },
+  { "id": "f7000000-0000-4000-8000-000000000002", "name": "Landslide", "slug": "landslide", "description": "Movement of soil, rock, or debris down a slope.", "isActive": true },
+  { "id": "f7000000-0000-4000-8000-000000000003", "name": "Cyclone", "slug": "cyclone", "description": "A severe rotating storm with strong winds and heavy rainfall.", "isActive": true },
+  { "id": "f7000000-0000-4000-8000-000000000004", "name": "Tsunami", "slug": "tsunami", "description": "Large sea waves caused by underwater disturbances.", "isActive": true },
+  { "id": "f7000000-0000-4000-8000-000000000005", "name": "Drought", "slug": "drought", "description": "An extended period of unusually low rainfall and water shortage.", "isActive": true },
+  { "id": "f7000000-0000-4000-8000-000000000006", "name": "Lightning", "slug": "lightning", "description": "Hazards caused by lightning strikes during thunderstorms.", "isActive": true },
+  { "id": "f7000000-0000-4000-8000-000000000007", "name": "Fire", "slug": "fire", "description": "Uncontrolled fires affecting buildings, forests, or other areas.", "isActive": true },
+  { "id": "f7000000-0000-4000-8000-000000000008", "name": "Other", "slug": "other", "description": "Other hazards not covered by the listed categories.", "isActive": true }
+]
